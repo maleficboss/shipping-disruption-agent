@@ -11,3 +11,4 @@ service/outbox/
 pipeline/cache/
 .DS_Store
 Thumbs.db
+*:Zone.Identifier
