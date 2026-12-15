@@ -169,10 +169,11 @@ Only grade A has `can_alert: true`. `domains` is the allowlist the watcher fetch
 | Call | Body or result |
 |---|---|
 | `GET /api/health` | `{"ok": true, "log_rows": 12}` |
-| `POST /api/decision` | `{card_id, card_version, model_version, input_hash, message_id, draft_text, approver, role, decision, edit_text, channel}` returns the stored row |
+| `GET /api/clock`, `POST /api/clock` | `{"replay_time": "2026-03-01T23:59:00Z"}`. The replay clock starts at the decision time and only moves forward; `POST` moves it. The 2-hour backup rule and the deadline are judged on this time, not on today's date |
+| `POST /api/decision` | `{card_id, card_version, model_version, input_hash, inputs, message_id, draft_text, approver, role, decision, edit_text, channel}` returns the stored row. `inputs` is the same object as in section 5; the server recomputes the card from it and refuses if `card_id` or `input_hash` doesn't match. `approver` is the person's name and can't be empty |
 | `GET /api/log` | All rows, oldest first |
 | `GET /api/log/verify` | `{"ok": true, "rows": 12}` or `{"ok": false, "broken_at": 7}` |
-| `POST /api/send` | `{card_id, message_id}`: writes the approved message to `service/outbox/` if every required approval is in; otherwise refuses with the missing roles |
+| `POST /api/send` | `{card_id, card_version, message_id}`: writes the approved message to `service/outbox/` if every required approval is in for that card version; otherwise refuses with the missing roles. The version is needed because the same inputs always give the same `card_id` |
 | `GET /api/card/latest` | `data/out/card_latest.json` |
 
 SQLite table `approvals` (file `service/approvals.sqlite`, not committed):
@@ -181,6 +182,7 @@ SQLite table `approvals` (file `service/approvals.sqlite`, not committed):
 |---|---|
 | `seq` | Row number, never reused |
 | `utc_time` | Server time of the action |
+| `replay_time` | Replay clock at the action |
 | `card_id`, `card_version`, `model_version`, `input_hash` | Which card the action applies to |
 | `message_id` | `master`, `port`, `ja`, `cargo`, `ins` or `ukmto` (the keys the page already uses) |
 | `draft_hash` | SHA-256 of the draft text as approved |
@@ -191,7 +193,7 @@ SQLite table `approvals` (file `service/approvals.sqlite`, not committed):
 | `send_result`, `ack` | Filled by the outbox and when an acknowledgement is recorded |
 | `prev_hash`, `row_hash` | `row_hash` = SHA-256 of `prev_hash` plus the row's other fields as sorted-key JSON. The first row's `prev_hash` is 64 zeros |
 
-Approval rules (design doc B7 and D6): the voyage instruction needs the duty ops manager (or head of network ops after 2 hours), plus the CSO when the option is High risk; the master then accepts or overrides (SOLAS V/34-1). The End of Voyage notice also needs commercial or legal. Insurer notices need the CSO. An edit resets that message's approvals. A new card version lapses every approval. If nobody approves by the deadline, nothing is sent, a `missed_deadline` row is logged and the CSO is alerted.
+Approval rules (design doc B7 and D6): the voyage instruction always needs two people, whatever the risk tier: the duty ops manager (or head of network ops after 2 hours) and the CSO, who co-signs the security content. The master then accepts or overrides (SOLAS V/34-1). The End of Voyage notice also needs commercial or legal. Insurer notices need the CSO. An edit resets that message's approvals. A new card version lapses every approval. If nobody approves by the deadline, nothing is sent, a `missed_deadline` row is logged and the CSO is alerted.
 
 ## 7. `eval/report.json` (justkiki)
 

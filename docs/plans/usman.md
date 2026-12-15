@@ -63,9 +63,11 @@ Why: the brief wants the card to show what happened with its source grades. Toda
 Why: the design keeps drafting as plain templates filled with the card's numbers (no language model), so every number in a message comes from the model.
 
 - Move `drafts()`, `needsText()` and `msgStatus()` out of `web/index.html` into `web/drafts.js` (ES module, exported functions that take the card and the inputs).
+- The voyage instruction always needs the CSO as well as the duty ops manager (or head of network ops), whatever the risk tier (design doc B7 and D6). Until now the page asked for the CSO only when the pick was High risk.
+- Fix two faults found on 15 Dec: a role that isn't allowed to approve must not clear a rejection by clicking Approve; and the port request must count the class 1.4S boxes separately (36 boxes of classes 3, 8 and 9, plus 4 of class 1.4S), not as part of classes 3, 8 and 9.
 - Add a short plain-text version of the voyage instruction for Inmarsat-C (used if VSAT is down): plain ASCII, under 600 characters (an assumed limit; say so in a comment).
-- Add `web/drafts.test.mjs` (the test runner picks it up): every number in the master's instruction appears in the card output; each draft starts with the card ID; the short version is under 600 characters.
-- Check: page looks the same; `sh scripts/test_all.sh` passes.
+- Add `web/drafts.test.mjs` (the test runner picks it up): every number in the master's instruction appears in the card output; each draft starts with the card ID; the short version is under 600 characters; the voyage instruction always lists the CSO; a refused approval leaves a rejection in place.
+- Check: the page looks the same apart from the CSO on the voyage instruction and the dangerous goods line; `sh scripts/test_all.sh` passes.
 - Commit: `web: move drafts into drafts.js; add Inmarsat-C short form and tests`
 
 ## Thursday 17 Dec
@@ -75,20 +77,24 @@ Why: the design keeps drafting as plain templates filled with the card's numbers
 Why: "nothing is sent without a person approving it" is a reject-if rule in the brief, and an approval log that anyone can quietly edit proves nothing. A hash chain makes any edit or deletion detectable.
 
 - `service/approval_log.py`: SQLite table `approvals` exactly as in INTERFACES section 6. Append only (no update or delete functions). Each row's `row_hash` = SHA-256 of the previous row's hash plus the row's fields as sorted-key JSON; the first `prev_hash` is 64 zeros. `verify()` walks the chain and returns the first broken row.
+- `service/card_cli.mjs` (moved here from U6): reads inputs as JSON, prints the card JSON with `card_id` and `input_hash` built exactly as INTERFACES section 5 says (the same FNV-1a ID the page already uses), plus the roles each message needs, taken from `web/drafts.js` so the rule is written once.
+- The server recomputes the card: each decision carries the card's `inputs`; the server runs `card_cli.mjs` on them, refuses if the card ID or hash doesn't match, and works out the required roles itself instead of trusting the page.
+- Replay clock (moved here from U8): the server keeps a replay time that starts at 23:59 UTC on 1 March 2026 and only moves forward (`/api/clock`). The 2-hour backup rule and the deadline use it. Without it every message would be refused, because the deadline (2 March 2026) has passed in real time.
+- Named approver: the page gets a name field beside the role, and the server refuses a decision with no name.
 - `service/server.py`: Python standard library only (`http.server.ThreadingHTTPServer`). Serves the repo folder and the calls in INTERFACES section 6. Binds to 127.0.0.1 only. Enforces the approval rules on the server too (the page's checks can be bypassed; the server's can't): wrong role refused with the roles still needed, an edit resets that message's approvals, a rejected message can't be sent.
 - Page: on load call `GET /api/health`. If it answers, every approve, edit and reject posts to `/api/decision`, the log table reads `/api/log`, and a badge shows "Log chain verified (n rows)" from `/api/log/verify`. If it doesn't answer (GitHub Pages), keep the in-browser log and show "Demo mode: the log is kept in this browser only."
-- Tests in `service/tests/test_approval_log.py`: the chain verifies; changing one stored row makes `verify()` fail at that row; a role that isn't allowed is refused; an edit clears earlier approvals.
-- Check: `python service/server.py`, open http://localhost:8000/web/, approve the voyage instruction as Duty ops manager, see the row; open the SQLite file, change a value, and `/api/log/verify` reports the broken row.
+- Tests in `service/tests/test_approval_log.py`: the chain verifies; changing one stored row makes `verify()` fail at that row; a role that isn't allowed is refused; a decision with no name is refused; inputs that don't match the card ID are refused; the duty ops manager alone doesn't release the voyage instruction; the head of network ops is refused before +2 h on the replay clock; an edit clears earlier approvals.
+- Check: `python service/server.py`, open http://localhost:8000/web/, approve the voyage instruction as Duty ops manager and see that it still needs the CSO, approve as CSO, and see both rows with names; open the SQLite file, change a value, and `/api/log/verify` reports the broken row.
 - Commit: `service: approval API with hash-chained SQLite log; page uses it when local`
 
 **U5. Outbox (about 2 h)**
 
 Why: the outbound gateway is the last gate. In the MVP it writes files and sends nothing.
 
-- `service/outbox.py` and `POST /api/send`: write `service/outbox/<card_id>/<message_id>.txt` (and a `.json` with the metadata) only if every required role has approved this card version and this exact draft (same `draft_hash`), the message isn't rejected, the card isn't superseded and the deadline hasn't passed. Otherwise refuse and list what is missing. Log a `sent` row with `send_result` "written to outbox (MVP sends nothing)".
+- `service/outbox.py` and `POST /api/send`: write `service/outbox/<card_id>/<message_id>.txt` (and a `.json` with the metadata) only if every required role has approved this card version and this exact draft (same `draft_hash`), the message isn't rejected, the card isn't superseded and the deadline hasn't passed on the replay clock. The send call names the card version, because going back to earlier inputs gives an earlier card ID again. Otherwise refuse and list what is missing. Log a `sent` row with `send_result` "written to outbox (MVP sends nothing)".
 - The master's acceptance or override (SOLAS V/34-1) is recorded after the voyage instruction is released: role Master, decision `master_accept` or `master_override` with a note.
 - Page: a "Release to outbox" button on each message, enabled only when it is fully approved.
-- Tests: release refused before approval and after an edit; allowed after full approval; nothing outside `service/outbox/` is written.
+- Tests: release refused before approval and after an edit; allowed after full approval; approvals on an older version don't count for a newer version with the same card ID; nothing outside `service/outbox/` is written.
 - Commit: `service: outbox gate and master accept or override`
 
 ## Friday 18 Dec (feature freeze at 18:00)
@@ -97,22 +103,23 @@ Why: the outbound gateway is the last gate. In the MVP it writes files and sends
 
 Why: the brief's edge case "the situation changes mid-diversion" must trigger a fresh card, and old approvals must not carry over.
 
-- `service/card_cli.mjs`: reads inputs as JSON, prints the card JSON with `card_id` and `input_hash` built exactly as INTERFACES section 5 says (the same FNV-1a ID the page already uses).
+- Uses `service/card_cli.mjs` from U4.
 - `service/overrides.json` (committed, starts as `{}`): facts the ops desk records by hand from port replies and decisions, using the model's own switch names (`port_confirmed`, `salalah_full`, `reefer_confirmed_ports`, `bunker_unavailable_ports`, `fujairah_bunker_fm`, `cso_accepts_high_risk`, `extra_listed_ports`).
 - `service/monitor.py` (run with `--once` or as a loop every 10 s): builds the inputs from `fleet_state.json` plus `overrides.json`, runs `card_cli.mjs`, and when `input_hash` changes writes a new version of `data/out/card_latest.json` with `supersedes` and `reason`, and logs a `superseded` row that lapses the old card's approvals.
 - Page: when the service is up, poll `/api/card/latest` every 15 s; on a new version show "Card superseded by version n: reason. Approvals lapsed." and load its inputs.
 - Check: run `--once`; set `{"port_confirmed": true}` in overrides; a new version appears with one step (divert to Salalah, USD 6,813,931) and the old approvals lapse. Set `{"extra_listed_ports": ["Sohar","Duqm","Salalah"]}`: no option passes and the card escalates (look-ahead banner on, since JWLA-033 is dated 3 March).
 - Commit: `service: monitor issues fresh card versions; approvals lapse`
 
-**U7. Noon report parser (about 2.5 h)**
+**U7. Noon report parser (about 2.5 h; the first thing to drop if Friday gets tight)**
 
 - `service/noon_report.py`: parse `service/tests/fixtures/noon_report_sample.txt` into `data/out/fleet_state.json` (INTERFACES section 4). Positions known to the model: P1 24.50N 58.50E, P2 20.00N 62.00E, H1 21.50N 61.00E. Pick the nearest by great-circle distance; more than 30 nm from all of them (assumed limit) gives `position: null` and the card escalates. A missing field is flagged, never guessed.
-- Tests: the fixture gives P2, 14 kn, 600 t, age 15.98 h at the decision time; a report with no ROB line is flagged.
+- First set the sample report to the decision time (23:59 UTC on 1 March, P2, 600 t), as `scenario_brief.md` has it, and update the example in INTERFACES section 4 to match. The old 08:00 time clashed with the brief: at 14 kn the ship would have sailed 224 nm by 23:59.
+- Tests: the fixture gives P2, 14 kn, 600 t, age 0 h at the decision time; a report with no ROB line is flagged.
 - Commit: `service: noon report parser writes fleet_state.json`
 
 **U8. Deadline handling (about 1.5 h)**
 
-The card is issued at the replay's decision time, so a real-time countdown means nothing. Add a "replay clock" control: +2 h unlocks the backup approver (Head of network ops) and before that the server refuses that role with the reason; +6 h passes the decision deadline: nothing can be released, a `missed_deadline` row is logged, and the page shows "No approval by the deadline: nothing sent; ship keeps its safe position; CSO alerted." Internal alerts to approvers need no approval (design doc B7).
+The card is issued at the replay's decision time, so a real-time countdown means nothing. The server's replay clock comes from U4; this step adds the control on the page: +2 h unlocks the backup approver (Head of network ops) and before that the server refuses that role with the reason; +6 h passes the decision deadline: nothing can be released, a `missed_deadline` row is logged, and the page shows "No approval by the deadline: nothing sent; ship keeps its safe position; CSO alerted." Internal alerts to approvers need no approval (design doc B7).
 
 **U9. Print view and polish (about 2 h)**
 
@@ -120,7 +127,7 @@ The card is issued at the replay's decision time, so a real-time countdown means
 
 **U10. Integration (about 3 h, spread over Wed to Fri)**
 
-Each day: `git pull --rebase`, `python pipeline/run_all.py` once Dr Bright has it, commit any changed `data/out/` files, run `sh scripts/test_all.sh`, open the page and check it. Answer rows in `docs/CHANGE_REQUESTS.md`. Feature freeze at 18:00 Friday: after that, only fixes.
+Each day: `git pull --rebase`, `python pipeline/run_all.py` once Dr Bright has it, commit any changed `data/out/` files, run `sh scripts/test_all.sh`, open the page and check it. Answer rows in `docs/CHANGE_REQUESTS.md`. When the page first reads `eval/report.json`, add that file to the site in `.github/workflows/pages.yml` (approved on 15 Dec; not before it is needed). Feature freeze at 18:00 Friday: after that, only fixes.
 
 ## Saturday 19 Dec
 
