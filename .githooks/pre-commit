@@ -1,0 +1,13 @@
+#!/bin/sh
+# pre-commit hook: refuses a commit whose author is set to an AI tool. Commits must carry a person's own name and email.
+name="$(git config user.name)"
+email="$(git config user.email)"
+if [ -z "$name" ] || [ -z "$email" ]; then
+  echo "Commit blocked: set your own name and email first (see scripts/setup.sh)." >&2
+  exit 1
+fi
+if printf '%s\n%s\n' "$name" "$email" | grep -i -q -E 'claude|anthropic|openai|chatgpt|codex|copilot|cursor|gemini|devin|aider|windsurf|codeium'; then
+  echo "Commit blocked: the commit author ($name <$email>) looks like an AI tool. Use your own GitHub identity." >&2
+  exit 1
+fi
+exit 0

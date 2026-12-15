@@ -1,0 +1,8 @@
+#!/bin/sh
+# commit-msg hook: removes AI co-author trailers and "Generated with ..." lines from every commit message.
+# Turned on by scripts/setup.sh (git config core.hooksPath .githooks). Do not bypass it.
+msg_file="$1"
+ai='(claude|anthropic|openai|chatgpt|gpt-[0-9]|codex|copilot|cursor|gemini|devin|aider|windsurf|codeium|\[bot\])'
+grep -v -i -E "^[[:space:]]*co-authored-by:.*${ai}|generated (with|by) .*${ai}|^[[:space:]]*(made|written|created) (with|by) .*${ai}" "$msg_file" > "$msg_file.clean" || true
+mv "$msg_file.clean" "$msg_file"
+exit 0

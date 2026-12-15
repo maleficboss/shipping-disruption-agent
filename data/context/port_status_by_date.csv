@@ -1,0 +1,26 @@
+port,date,first_public,status_type,status,source,source_grade,source_url,replay_use,note
+Jebel Ali,2023-12-18,2023-12-18,jwc_listed,listed (UAE),JWC JWLA-032,A,https://hksoa.org/wp-content/uploads/2023/12/JWLA032_dated_18.12.2023.pdf,input,In force on the decision date
+Khor Fakkan,2023-12-18,2023-12-18,jwc_listed,listed (UAE),JWC JWLA-032,A,https://hksoa.org/wp-content/uploads/2023/12/JWLA032_dated_18.12.2023.pdf,input,In force on the decision date
+Fujairah,2023-12-18,2023-12-18,jwc_listed,listed (UAE),JWC JWLA-032,A,https://hksoa.org/wp-content/uploads/2023/12/JWLA032_dated_18.12.2023.pdf,input,In force on the decision date
+Sohar,2023-12-18,2023-12-18,jwc_listed,not listed (Oman listed only for Musandam),JWC JWLA-032,A,https://hksoa.org/wp-content/uploads/2023/12/JWLA032_dated_18.12.2023.pdf,input,In force on the decision date
+Duqm,2023-12-18,2023-12-18,jwc_listed,not listed (Oman listed only for Musandam),JWC JWLA-032,A,https://hksoa.org/wp-content/uploads/2023/12/JWLA032_dated_18.12.2023.pdf,input,In force on the decision date
+Salalah,2023-12-18,2023-12-18,jwc_listed,not listed (Oman listed only for Musandam),JWC JWLA-032,A,https://hksoa.org/wp-content/uploads/2023/12/JWLA032_dated_18.12.2023.pdf,input,In force on the decision date
+Sohar,2026-03-03,2026-03-03,jwc_listed,listed (Oman added),JWC JWLA-033,A,https://www.skuld.com/493346/contentassets/ff2fb147fe834e62bd931883ebe2a2d5/jwc-listed-areas---hull-war-piracy-terrorism-and-related-perils---3-march-26.pdf,context,After the decision date
+Duqm,2026-03-03,2026-03-03,jwc_listed,listed (Oman added),JWC JWLA-033,A,https://www.skuld.com/493346/contentassets/ff2fb147fe834e62bd931883ebe2a2d5/jwc-listed-areas---hull-war-piracy-terrorism-and-related-perils---3-march-26.pdf,context,After the decision date
+Salalah,2026-03-03,2026-03-03,jwc_listed,listed (Oman added),JWC JWLA-033,A,https://www.skuld.com/493346/contentassets/ff2fb147fe834e62bd931883ebe2a2d5/jwc-listed-areas---hull-war-piracy-terrorism-and-related-perils---3-march-26.pdf,context,After the decision date
+Mundra,2023-12-18,2023-12-18,jwc_listed,not listed,JWC JWLA-032,A,https://hksoa.org/wp-content/uploads/2023/12/JWLA032_dated_18.12.2023.pdf,input,Outside both JWLA-032 areas
+Nhava Sheva,2023-12-18,2023-12-18,jwc_listed,not listed,JWC JWLA-032,A,https://hksoa.org/wp-content/uploads/2023/12/JWLA032_dated_18.12.2023.pdf,input,Outside both JWLA-032 areas
+Colombo,2023-12-18,2023-12-18,jwc_listed,not listed,JWC JWLA-032,A,https://hksoa.org/wp-content/uploads/2023/12/JWLA032_dated_18.12.2023.pdf,input,Outside both JWLA-032 areas
+all Gulf and Gulf of Oman ports,2026-02-28,2026-02-28,jmic_threat,SIGNIFICANT (regional),JMIC Advisory Note 001-26,A,https://www.ukmto.org/-/media/ukmto/products/001-jmic-advisory-note-28_feb_2026.pdf,input,Region-wide level; no per-port levels given
+all Gulf and Gulf of Oman ports,2026-03-01,2026-03-01,jmic_threat,"CRITICAL (overall, raised from Severe)",JMIC Update 001,A,https://www.ukmto.org/-/media/ukmto/products/jmic-advisory-note-update_01_01_mar_2026.pdf?rev=23972d78c966469992955635ade7a80d,input,Region-wide level; no per-port levels given
+"UAE ports, Omani approaches, Hormuz anchorages",2026-03-01,2026-03-01,congestion,congestion reported,JMIC Update 001,A,https://www.ukmto.org/-/media/ukmto/products/jmic-advisory-note-update_01_01_mar_2026.pdf?rev=23972d78c966469992955635ade7a80d,input,No figures given
+Jebel Ali,2026-03-01,2026-03-01,port_ops,DP World halts all terminals after a berth fire,Arab News,U,https://www.arabnews.com/node/2634889/amp,input,Lead only; JMIC Update 002 confirms a resumption at 18:00 on 1 Mar
+Jebel Ali,2026-03-01,2026-03-02,port_ops,resumed 18:00 with limited activity,JMIC Update 002,A,https://www.ukmto.org/-/media/ukmto/products/update-002---001---jmic-advisory-note-28_feb_2026_final_corrected.pdf,context,Published 2 Mar
+Khor Fakkan,2026-03-02,2026-03-02,port_ops,open at full capacity,JMIC Update 002,A,https://www.ukmto.org/-/media/ukmto/products/update-002---001---jmic-advisory-note-28_feb_2026_final_corrected.pdf,context,
+Fujairah,2026-03-02,2026-03-02,port_ops,open at full capacity,JMIC Update 002,A,https://www.ukmto.org/-/media/ukmto/products/update-002---001---jmic-advisory-note-28_feb_2026_final_corrected.pdf,context,
+Duqm,2026-03-02,2026-03-02,port_ops,operational after two drone strikes,JMIC Update 002,A,https://www.ukmto.org/-/media/ukmto/products/update-002---001---jmic-advisory-note-28_feb_2026_final_corrected.pdf,context,
+Salalah,2026-03-03,2026-03-03,port_ops,liquid terminals suspended; container terminal operating,JMIC Update 003,A,https://www.ukmto.org/-/media/ukmto/products/update-003---001---jmic-advisory-note-28_feb_2026_final.pdf,context,
+Duqm,2026-03-03,2026-03-03,port_ops,fuel tank struck,JMIC Update 003,A,https://www.ukmto.org/-/media/ukmto/products/update-003---001---jmic-advisory-note-28_feb_2026_final.pdf,context,
+Fujairah,2026-03-03,2026-03-03,port_ops,FOIZ tank fire contained; port operating,JMIC Update 003,A,https://www.ukmto.org/-/media/ukmto/products/update-003---001---jmic-advisory-note-28_feb_2026_final.pdf,context,
+Fujairah,2026-03-04,2026-03-04,bunker,bunker suppliers declare force majeure,Ship & Bunker,C,,context,Reported on Wednesday 4 Mar; see timeline row of 5 Mar
+Sohar,2026-03-01,,port_ops,,,,,context,No status found for 28 Feb to 1 Mar (gap)

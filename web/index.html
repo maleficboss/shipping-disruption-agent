@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hormuz decision card</title>
+<meta name="claude:search" content="An interactive decision card for a container ship facing a security closure of the Strait of Hormuz, replayed at 23:59 UTC on 1 March 2026. It compares continue, hold, divert, reroute and turn back with fuel checks, costs and risk, recommends one plan, and holds drafted messages for approval. Styled like a nautical chart, with a route map, option columns, inputs to change, and an approval log.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e3edf0);--sea:light-dark(#bfe3ee,#123441);--landf:light-dark(#f2ecd6,#22343a);--panel:light-dark(#ffffff,#12262f);--line:light-dark(#c3d2d7,#2c4652);--mag:light-dark(#d6127e,#ff5fae);--brown:light-dark(#a8551b,#e09a62);--crit:light-dark(#b0182b,#ff7a7a);--muted:light-dark(#4b606b,#a3b6be);--ok:light-dark(#17675a,#6fd3b5);--grey:light-dark(#76858b,#6d8189)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(24px,3vw,32px)}
+h3{font-size:19px;line-height:1.2}
+p{margin:.3em 0 .8em;max-width:70ch}
+a{color:inherit;text-decoration-color:var(--mag);text-underline-offset:3px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.sea{background:var(--sea)}
+.alt{background:var(--panel)}
+.meta{color:var(--muted);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{border:1.5px solid var(--ink);border-radius:999px;padding:3px 12px;font-size:14px;background:var(--bg)}
+.chip.good{border-color:var(--ok);color:var(--ok)}
+.chip.bad{border-color:var(--crit);color:var(--crit)}
+.chip.warn{border-color:var(--brown);color:var(--brown)}
+nav.scroll{display:flex;gap:18px;white-space:nowrap;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);font-size:15px}
+nav.scroll a{flex:none;text-decoration:none;font-weight:600}
+nav.scroll a:hover{color:var(--mag)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+pre,.scroll{overflow-x:auto}
+code{overflow-wrap:anywhere}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}}
+.rec{background:var(--panel);border:2px solid var(--mag);border-radius:10px;padding:20px}
+.rec.none{border-color:var(--crit)}
+.rec ol{padding-left:1.3em;margin:.4em 0 1em}
+.rec li{margin-bottom:.6em}
+.big{font-size:clamp(30px,4vw,44px);font-weight:800;color:var(--mag);line-height:1.05}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:15px;margin:.6em 0}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0}
+figure{margin:0}
+#map{width:100%;display:block;border-radius:10px;background:var(--sea)}
+figcaption{font-size:14px;color:var(--muted);margin-top:6px}
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:18px}
+.tl div{border-top:3px solid var(--ink);padding-top:6px;font-size:14px}
+.tl b{display:block;font-size:16px}
+.src{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.src li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.grade{display:inline-block;min-width:30px;text-align:center;font-weight:800;border-radius:6px;padding:2px 6px;color:var(--bg);background:var(--ink)}
+.grade.B{background:var(--muted)}
+.opts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+@media(max-width:1150px){.opts{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}}
+.opt{background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.opt.pick{border:2.5px solid var(--mag)}
+.opt h3{margin:0}
+.opt .sub{font-size:14px;color:var(--muted);min-height:2.6em}
+.opt dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;margin:4px 0;font-size:15px}
+.opt dt{color:var(--muted)}
+.opt dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.status{font-weight:700;font-size:14px}
+.status.pick{color:var(--mag)}
+.status.ok{color:var(--ok)}
+.status.blocked{color:var(--crit)}
+.why{font-size:14px;color:var(--muted)}
+.tier{display:inline-block;border-radius:6px;padding:1px 8px;font-size:14px;font-weight:700;border:1.5px solid currentColor}
+.t-critical{color:var(--crit)}.t-high{color:var(--brown)}.t-medium{color:var(--ink)}.t-low{color:var(--ok)}
+.bars{display:grid;gap:6px;margin-top:22px}
+.bar{display:grid;grid-template-columns:minmax(120px,15em) minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.bar .track{position:relative;height:26px}
+.bar .fill{height:100%;border-radius:4px;background:var(--grey)}
+.bar .fill.ok{background:var(--ink)}
+.bar .fill.pick{background:var(--mag)}
+.bar .val{position:absolute;top:3px;left:6px;font-weight:700;color:var(--bg);white-space:nowrap}
+.bar .val.out{color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--muted);font-size:14px}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.pickrow td{background:color-mix(in srgb,var(--mag) 10%,transparent)}
+.pass{color:var(--ok);font-weight:700}.fail{color:var(--crit);font-weight:700}.unc{color:var(--brown);font-weight:700}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:8px;border:1.5px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mag)}
+button.on{background:var(--ink);color:var(--bg)}
+button.primary{background:var(--mag);border-color:var(--mag);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:18px}
+fieldset{border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;margin:0;background:var(--panel)}
+legend{font-weight:800;padding:0 6px}
+.field{display:grid;grid-template-columns:minmax(0,1fr) 8.5em;gap:8px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--line)}
+.field:last-child{border-bottom:0}
+.field label{font-size:14px;line-height:1.3}
+.field small{display:block;color:var(--muted);font-size:13px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:6px;padding:6px 8px;width:100%}
+input[type=number]{text-align:right}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:15px;line-height:1.35}
+.chk input{width:22px;height:22px;flex:none;margin-top:1px}
+.changed{border-color:var(--mag)!important}
+.msgs{display:grid;gap:16px}
+.msg{background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:14px}
+.msg.approved{border-color:var(--ok)}
+.msg.rejected{border-color:var(--crit)}
+.msg header{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;align-items:baseline}
+.msg textarea{min-height:12em;font-size:15px;line-height:1.45;margin:8px 0;white-space:pre-wrap}
+.msg textarea[readonly]{background:transparent;border-style:dashed}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.note{font-size:14px;color:var(--muted)}
+.banner{background:var(--crit);color:#fff;padding:12px max(5vw,16px);font-weight:700}
+.banner[hidden]{display:none}
+.lede{font-size:18px}
+footer{font-size:15px}
+footer li{margin-bottom:6px}
+@media(prefers-reduced-motion:no-preference){.fill{transition:width .25s}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}.field{grid-template-columns:minmax(0,1fr) 7em}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="banner" id="lookahead" hidden>Look-ahead: this card uses JWLA-033, published 3 March 2026, after the decision time. It illustrates a fresh card only and is never a replay input.</div>
+<header class="band sea">
+  <div class="wrap">
+    <h1>Hormuz decision card</h1>
+    <p class="lede">MV Scenario Express (fictional, 6,500 TEU, Liberia flag) at <span id="posLabel">P2 Arabian Sea, 20.00N 62.00E</span>. Replay of 23:59 UTC on 1 March 2026, using only inputs published by then.</p>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+<nav class="scroll" aria-label="Sections">
+  <a href="#recommendation">Recommendation</a><a href="#event">What happened</a><a href="#options">Five options</a><a href="#ports">Ports</a><a href="#inputs">Inputs</a><a href="#costs">Costs</a><a href="#sensitivity">Sensitivity</a><a href="#messages">Messages</a><a href="#score">Replay score</a><a href="#about">Sources and model</a>
+</nav>
+
+<section class="band" id="recommendation">
+  <div class="wrap top">
+    <div class="rec" id="rec"></div>
+    <figure>
+      <svg id="map" role="img" aria-label="Map of the Arabian Sea, Gulf of Oman and Red Sea with the ship's position and each option's route"></svg>
+      <figcaption>Routes from the ship. Magenta: recommended. Solid: allowed. Dashed grey: blocked. Brown hatching: waters listed by the Joint War Committee on 1 March (JWLA-032). Coastlines and roads are schematic; distances come from route_distances.csv.</figcaption>
+    </figure>
+  </div>
+  <div class="wrap tl" id="timeline"></div>
+</section>
+
+<section class="band alt" id="event">
+  <div class="wrap">
+    <h2 id="evHead"></h2>
+    <p id="evConf"></p>
+    <ul class="src" id="evSrc"></ul>
+  </div>
+</section>
+
+<section class="band" id="options">
+  <div class="wrap">
+    <h2>Five options side by side</h2>
+    <p>Each column shows the best candidate for that option: one that passes every gate first, then the cheapest. Costs are in USD million for ship and cargo together, from the low to the high war-risk rate; ranking uses the high rate.</p>
+    <div class="opts" id="opts"></div>
+    <h3 style="margin-top:28px">Total cost of every candidate, USD million</h3>
+    <div class="bars" id="bars"></div>
+  </div>
+</section>
+
+<section class="band alt" id="ports">
+  <div class="wrap">
+    <h2>Every candidate and its port checks</h2>
+    <div class="scroll"><table class="stack" id="cands"></table></div>
+    <h3 style="margin-top:28px">Port checks against this ship and cargo</h3>
+    <p class="note">Blocking: a draught failure, reefer plugs not confirmed for every reefer, or a full yard. Everything else becomes a task to confirm before approval.</p>
+    <div class="scroll"><table class="stack" id="checks"></table></div>
+  </div>
+</section>
+
+<section class="band" id="inputs">
+  <div class="wrap">
+    <h2>Change the inputs</h2>
+    <p>Every input carries its status: sourced, assumed or switch. Changing one recomputes the whole card with the same card_model.js the doc describes. A changed card is a new card version, so any approvals lapse.</p>
+    <div class="presets" id="presets"></div>
+    <div class="acts" style="margin-bottom:14px"><button id="undo">Undo last change</button><button id="reset">Reset to the worked example</button><span class="note" id="diffNote"></span></div>
+    <div class="fs" id="fields"></div>
+  </div>
+</section>
+
+<section class="band alt" id="costs">
+  <div class="wrap grid2">
+    <div>
+      <h2 id="costHead">Cost of the pick, line by line</h2>
+      <table id="lines"></table>
+      <p class="note" id="costNote"></p>
+    </div>
+    <div>
+      <h3>Formulas</h3>
+      <div class="acts"><button id="copyF">Copy formulas</button><span class="note" id="copied"></span></div>
+<pre id="formulas">sail_days     = nm / (speed_kn × 24)
+fuel_need_t   = (nm + position_error_nm) / (speed_kn × 24) × burn(speed)
+                + hold_days × burn_hold
+margin_t      = fuel_on_board − fuel_need − reserve        pass if ≥ 0
+extra_ship    = option sail days + hold days − plan sail days
+ship_time     = extra_ship × hire_per_day
+fuel          = (option fuel + hold fuel + refuel detour − plan fuel) × price
+war_risk      = blocks × rate × hull × (1.5 if US/UK/Israeli links)
+road_km       = great-circle km × road_circuity
+truck_box     = rate_per_km × road_km + fixed + border fee
+N             = boxes / clearance_per_day
+storage       = TEU × max(0, N − free)² / (2N) × rate
+reefer_power  = reefers × N/2 × power_per_day
+cargo_delay   = extra_ship + N/2 + road_km / km_per_day + 0.5 × borders
+inventory     = cargo_delay × cargo_value × carrying_rate / 365
+total         = carrier lines + cargo lines + war_risk
+break_even    = pick total / (hire + burn_hold × price + carrying per day)</pre>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="sensitivity">
+  <div class="wrap">
+    <h2>Which inputs matter most</h2>
+    <p>Each input moved by 20% down and up; ranked by the largest change in any option that can be recommended.</p>
+    <div class="scroll"><table class="stack" id="sens"></table></div>
+    <p class="note" id="sensNext"></p>
+  </div>
+</section>
+
+<section class="band alt" id="messages">
+  <div class="wrap">
+    <h2>Messages awaiting approval</h2>
+    <p>The agent drafts; people send. Nothing leaves this page: it has no outbound channel, so an approved message is only logged.</p>
+    <div class="acts" style="margin-bottom:16px"><label for="role" style="font-weight:700">Acting as</label><select id="role" style="width:auto"><option>Duty ops manager</option><option>Head of network ops</option><option>CSO</option><option>Master</option><option>Commercial or legal</option></select></div>
+    <div class="msgs" id="msgs"></div>
+    <h3 style="margin-top:28px">Approval log</h3>
+    <div class="scroll"><table class="stack" id="log"></table></div>
+  </div>
+</section>
+
+<section class="band" id="score">
+  <div class="wrap grid2">
+    <div>
+      <h2>Replay score against carriers</h2>
+      <p>Only the eight answer_key.csv rows marked "scoring only". A step matches when carriers took the same option for ships outside the strait by 8 March 2026.</p>
+      <table id="split"></table>
+    </div>
+    <div>
+      <h3>Each step scored on its own</h3>
+      <table id="steps"></table>
+      <p class="note">A two-step plan gets two chances to match, so each step is scored separately. No scored row names Salalah: CMA CGM's contingency ports are Fujairah or Khor Fakkan (inferred) and MSC's "next safe port" is unnamed. Five of the eight rows rest on grade C ship-tracking analysis.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="band alt" id="about">
+  <div class="wrap grid2">
+    <div>
+      <h2>Sources and model</h2>
+      <ul id="modelInfo"></ul>
+      <p class="note">The design doc "AI agent for ocean shipping disruption: research and design" states every formula used here. The page imports card_model.js unchanged and checks its output against worked_example_expected.json when it loads.</p>
+    </div>
+    <div>
+      <h3>Look-ahead and weak-source flags</h3>
+      <ul>
+        <li>Fujairah VLSFO price of 27 Feb (USD 515/t): the only readable copy is dated 2 Mar. Watch item.</li>
+        <li>Hapag-Lloyd suspension date rests on Arab News (grade U); the carrier's live ticker says 3 Mar.</li>
+        <li>Grade U inputs are leads only: the NYK, MOL and K Line row, the Jebel Ali berth-fire halt, and answer-key context rows AK02 and AK03.</li>
+        <li>Port specs were read in Dec 2026 and are assumed unchanged since 1 Mar.</li>
+        <li>The "Fresh card" preset uses JWLA-033 (3 Mar), after the decision time, on purpose; the page says so whenever it is on.</li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<script type="module">
+import * as M from "../model/card_model.js";
+import { goldenSummary } from "../model/golden_summary.js";
+{
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (x, d = 0) => Number(x).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const neg = (x) => (x < 0 ? "−" : "");
+const usd = (x) => neg(x) + "USD " + fmt(Math.abs(x));
+const m2 = (x) => neg(x) + fmt(Math.abs(x) / 1e6, 2);
+const rng = (a, b) => (a === b ? m2(a) : m2(a) + " to " + m2(b));
+const sd = (x) => (x > 0 ? "+" : neg(x)) + fmt(Math.abs(x), 2);
+const t1 = (x) => neg(x) + fmt(Math.abs(x), 1);
+const MODEL_SHA = "659356e060a3a62b611ade0847ed9c6e14d9371812e83797c3c3b9ed3b55bb23";
+const ORDER = ["continue", "hold", "divert", "reroute", "turn_back"];
+const NAMES = { continue: "Continue", hold: "Hold", divert: "Divert", reroute: "Reroute", turn_back: "Turn back" };
+
+// ---------- state ----------
+const clone = (o) => JSON.parse(JSON.stringify(o));
+let state = clone(M.DEFAULTS);
+const undo = [];
+let golden = "checking";
+let shaOk = "checking";
+let cardVersion = null;
+let msgState = {};
+const log = [];
+
+// ---------- inputs ----------
+const NUM = [
+  ["Ship and fuel", [["rob_t", "Fuel on board", "t", 1], ["reserve_t", "Safety reserve", "t", 1], ["burn_14", "Burn at 14 kn", "t/day", 0.1], ["burn_18", "Burn at 18 kn", "t/day", 0.1], ["burn_hold", "Burn while holding", "t/day", 0.1], ["position_error_nm", "Position error buffer", "nm", 1]]],
+  ["Ship and money", [["fuel_price", "Fuel price", "USD/t", 1], ["hire_per_day", "Ship hire", "USD/day", 100], ["hull_value", "Hull value", "USD", 1000000], ["war_rate_low", "War-risk rate, low", "share of hull per 7 days", 0.0005], ["war_rate_high", "War-risk rate, high", "share of hull per 7 days", 0.0005], ["link_multiplier", "Premium for US, UK or Israeli links", "times", 0.05]]],
+  ["Cargo", [["n20", "20 ft boxes (incl. 40 DG)", "boxes", 1], ["n40", "40 ft dry boxes", "boxes", 1], ["nReefer", "40 ft reefers", "boxes", 1], ["value_per_teu", "Value per dry TEU", "USD", 1000], ["value_per_reefer", "Value per reefer", "USD", 1000], ["carrying_rate_year", "Inventory carrying cost", "share per year", 0.01], ["reefer_max_delay_days", "Longest delay reefers tolerate", "days", 1]]],
+  ["Closure and timing", [["closure_days", "Days until the strait reopens", "days", 1], ["review_hours", "Hold window while the port confirms", "hours", 1], ["port_days", "Discharge time at Jebel Ali", "days", 0.1]]],
+  ["Onward by road", [["truck_20_per_km", "Truck, 20 ft", "USD/km", 0.05], ["truck_40_per_km", "Truck, 40 ft", "USD/km", 0.05], ["reefer_truck_factor", "Reefer trucking factor", "times", 0.05], ["truck_fixed_per_box", "Fixed cost per box", "USD", 10], ["border_fee_oman_uae", "Border fee, Oman to UAE", "USD/box", 10], ["border_fee_saudi_uae", "Border fee, Saudi Arabia to UAE", "USD/box", 10], ["road_circuity", "Road km per great-circle km", "times", 0.05], ["truck_km_per_day", "Truck distance", "km/day", 10]]],
+  ["Alternate and turn-back ports", [["clearance_per_day", "Port clearance", "boxes/day", 10], ["free_storage_days", "Free storage", "days", 1], ["storage_per_teu_day", "Storage after free time", "USD/TEU/day", 1], ["reefer_power_per_day", "Reefer power ashore", "USD/reefer/day", 1], ["turnback_storage_per_teu_day", "Turn-back storage", "USD/TEU/day", 1], ["handling_per_move", "Extra crane move", "USD/box", 10], ["relay_per_teu", "Relay to Jebel Ali", "USD/TEU", 10]]],
+];
+const SWITCHES = [
+  ["eov_invoked", "Carrier invokes End of Voyage (onward costs move to cargo)"],
+  ["port_confirmed", "Alternate port has confirmed berth, plugs and cargo (skip the hold step)"],
+  ["cso_accepts_high_risk", "CSO and master sign off a High-risk option (listed waters)"],
+  ["links_us_uk_il", "Ship has US, UK or Israeli links"],
+  ["salalah_full", "Salalah yard full"],
+  ["fujairah_bunker_fm", "Fujairah bunker suppliers in force majeure"],
+];
+const PORTS_REEFER = ["Khor Fakkan", "Fujairah", "Sohar", "Duqm", "Jeddah", "Mundra", "Nhava Sheva", "Colombo"];
+const OMAN = ["Sohar", "Duqm", "Salalah"];
+const PRESETS = [
+  ["Worked example", {}], ["18 knots", { speed_kn: 18 }], ["Duqm confirms reefer plugs", { reefer_confirmed_ports: ["Duqm"] }],
+  ["CSO sign-off and Khor Fakkan plugs", { cso_accepts_high_risk: true, reefer_confirmed_ports: ["Khor Fakkan"] }],
+  ["Salalah yard full", { salalah_full: true }], ["Ship with US, UK or Israeli links", { links_us_uk_il: true }],
+  ["Ship inside listed waters (P1)", { position: "P1" }], ["Closure 30 days", { closure_days: 30 }],
+  ["Low fuel: 150 t on board", { rob_t: 150 }], ["Duqm has no fuel", { bunker_unavailable_ports: ["Duqm"] }],
+  ["Fresh card: JWLA-033 lists Oman (3 Mar, look-ahead)", { extra_listed_ports: OMAN }],
+];
+const meta = (k) => M.INPUT_META[k] || (k === "war_rate_high" ? M.INPUT_META.war_rate_low : null);
+const statusOf = (k) => { const m = M.INPUT_META[k]; return m ? m[0] : (k.startsWith("surcharge") ? "sourced" : "assumed"); };
+const srcOf = (k) => { const m = M.INPUT_META[k]; return m && m[1] ? m[1] : ""; };
+
+function buildFields() {
+  const f = NUM.map(([title, rows]) => `<fieldset><legend>${esc(title)}</legend>${rows.map(([k, label, unit, step]) =>
+    `<div class="field"><label for="in-${k}">${esc(label)}<small>${esc(unit)} · ${esc(statusOf(k))}</small></label><input type="number" id="in-${k}" data-k="${k}" step="${step}" title="${esc(srcOf(k))}"></div>`).join("")}</fieldset>`);
+  f.splice(1, 0, `<fieldset><legend>Position and speed</legend>
+    <div class="field"><label for="in-position">Position<small>scenario</small></label><select id="in-position" data-k="position"><option value="P2">P2, outside listed waters</option><option value="P1">P1, inside listed waters</option></select></div>
+    <div class="field"><label for="in-speed_kn">Speed<small>knots · scenario</small></label><select id="in-speed_kn" data-k="speed_kn"><option value="14">14 kn service</option><option value="18">18 kn</option></select></div></fieldset>`);
+  f.push(`<fieldset><legend>Switches and edge cases</legend>${SWITCHES.map(([k, l]) => `<label class="chk"><input type="checkbox" id="in-${k}" data-k="${k}"><span>${esc(l)}</span></label>`).join("")}
+    <label class="chk"><input type="checkbox" id="in-duqm-nofuel"><span>Duqm has no fuel (refuel elsewhere)</span></label>
+    <label class="chk"><input type="checkbox" id="in-jwla033"><span>Fresh card: JWLA-033 lists Oman (3 Mar, after the decision time)</span></label></fieldset>`);
+  f.push(`<fieldset><legend>Reefer plugs confirmed by the port agent</legend>${PORTS_REEFER.map((p) => `<label class="chk"><input type="checkbox" id="rf-${p.replace(/ /g, "-")}" data-port="${esc(p)}"><span>${esc(p)}</span></label>`).join("")}<p class="note">Salalah publishes more than 1,500 plugs, so it passes without confirmation.</p></fieldset>`);
+  $("#fields").innerHTML = f.join("");
+}
+function syncFields() {
+  for (const el of document.querySelectorAll("#fields [data-k]")) {
+    const k = el.dataset.k;
+    if (el.type === "checkbox") el.checked = !!state[k]; else el.value = state[k];
+    const changed = JSON.stringify(state[k]) !== JSON.stringify(M.DEFAULTS[k]);
+    el.classList.toggle("changed", changed);
+  }
+  $("#in-duqm-nofuel").checked = (state.bunker_unavailable_ports || []).includes("Duqm");
+  $("#in-jwla033").checked = (state.extra_listed_ports || []).length > 0;
+  for (const el of document.querySelectorAll("#fields [data-port]")) el.checked = (state.reefer_confirmed_ports || []).includes(el.dataset.port);
+  const n = Object.keys(M.DEFAULTS).filter((k) => JSON.stringify(state[k]) !== JSON.stringify(M.DEFAULTS[k])).length;
+  $("#diffNote").textContent = n ? `${n} input${n > 1 ? "s" : ""} changed from the worked example (outlined in magenta).` : "All inputs at the worked example.";
+}
+function setState(next) { undo.push(clone(state)); if (undo.length > 50) undo.shift(); state = next; render(); }
+function onField(e) {
+  const el = e.target;
+  const next = clone(state);
+  if (el.dataset.k) {
+    const k = el.dataset.k;
+    if (el.type === "checkbox") next[k] = el.checked;
+    else if (k === "position") next[k] = el.value;
+    else { const v = parseFloat(el.value); if (!Number.isFinite(v)) return; next[k] = v; }
+  } else if (el.id === "in-duqm-nofuel") next.bunker_unavailable_ports = el.checked ? ["Duqm"] : [];
+  else if (el.id === "in-jwla033") next.extra_listed_ports = el.checked ? OMAN.slice() : [];
+  else if (el.dataset.port) {
+    const s = new Set(next.reefer_confirmed_ports || []);
+    if (el.checked) s.add(el.dataset.port); else s.delete(el.dataset.port);
+    next.reefer_confirmed_ports = [...s];
+  } else return;
+  setState(next);
+}
+
+// ---------- map ----------
+const PTS = { P2: [20, 62], P1: [24.5, 58.5], H1: [21.5, 61], "Jebel Ali": [25.02, 55.03], "Khor Fakkan": [25.36, 56.37], "Fujairah": [25.17, 56.37], "Sohar": [24.5, 56.63], "Duqm": [19.66, 57.73], "Salalah": [16.94, 54.01], "Colombo": [6.95, 79.83], "Nhava Sheva": [18.95, 72.93], "Mundra": [22.74, 69.71], "Jeddah": [21.48, 39.17],
+  "Ras al Hadd off": [22.7, 60], "Ras Madrakah off": [18.85, 57.95], "Hormuz E": [25.9, 56.9], "Hormuz TSS N": [26.55, 56.55], "Hormuz TSS W": [26.45, 56.05], "Gulf W": [25.7, 55.4], "Muscat off": [23.8, 58.7], "Masirah SE off": [20.1, 59], "Hallaniyat S off": [17.25, 55.9], "Mirbat off": [16.8, 54.8], "Cape Comorin off": [7.7, 77.5],
+  "Socotra N off": [13.3, 53], "Aden E off": [12.4, 47], "Aden off": [12.2, 45.2], "Bab el-Mandeb": [12.55, 43.35], "Red Sea S": [13.6, 42.6], "Red Sea C": [16, 41.1], "Red Sea N": [19.6, 39.1], "Jeddah approach": [21.4, 38.95] };
+const HZ = ["Hormuz E", "Hormuz TSS N", "Hormuz TSS W", "Gulf W"];
+const WP = {
+  P2: { "Jebel Ali": ["Ras al Hadd off", ...HZ], "Khor Fakkan": ["Ras al Hadd off"], "Fujairah": ["Ras al Hadd off"], "Sohar": ["Ras al Hadd off", "Muscat off"], "Duqm": [], "Salalah": ["Hallaniyat S off", "Mirbat off"], "Colombo": ["Cape Comorin off"], "Nhava Sheva": [], "Mundra": [], "Jeddah": ["Socotra N off", "Aden E off", "Aden off", "Bab el-Mandeb", "Red Sea S", "Red Sea C", "Red Sea N", "Jeddah approach"] },
+  P1: { "Jebel Ali": HZ, "Khor Fakkan": [], "Fujairah": [], "Sohar": [], "Duqm": ["Ras al Hadd off", "Masirah SE off"], "Salalah": ["Ras al Hadd off", "Masirah SE off", "Ras Madrakah off", "Hallaniyat S off", "Mirbat off"], "Colombo": ["Ras al Hadd off", "Cape Comorin off"], "Nhava Sheva": ["Ras al Hadd off"], "Mundra": ["Ras al Hadd off"] },
+};
+const ASIA = [[28,34.9],[27.3,35.6],[26.2,36.5],[25,37.3],[24,38],[23,38.8],[22,39.05],[21.3,39.15],[20.3,39.9],[19.2,40.8],[18.2,41.5],[17.2,42.3],[16.4,42.7],[15.5,42.8],[14.5,43],[13.5,43.3],[12.65,43.45],[12.75,44.2],[12.8,45],[13.1,45.8],[13.4,46.8],[13.8,47.9],[14.2,48.6],[14.5,49.1],[14.9,50],[15.2,50.8],[15.6,52.2],[16.1,52.5],[16.5,53.2],[16.85,53.7],[17,54.1],[16.95,54.8],[17.4,55.4],[17.9,55.9],[18.3,56.5],[18.6,56.7],[18.95,57.8],[19.66,57.72],[20.3,58.1],[20.7,58.55],[21.3,59.1],[21.9,59.6],[22.5,59.82],[22.9,59.45],[23.4,58.9],[23.65,58.5],[23.9,57.8],[24.3,57.1],[24.6,56.6],[25,56.36],[25.4,56.36],[25.8,56.3],[26.35,56.4],[26.2,56.15],[25.7,55.9],[25.45,55.55],[25.2,55.25],[24.95,54.95],[24.5,54.4],[24.2,53.6],[24.1,52.6],[24.2,51.8],[24.6,51.6],[25.3,51.6],[25.9,51.55],[26.15,51.25],[25.7,50.9],[25,50.8],[25.5,50.4],[26.2,50.15],[26.7,50],[27.3,49.4],[28,48.7],[29,48.2],[30,48.6],[29.6,49.5],[29,50.6],[28.5,51.1],[27.8,51.6],[27.4,52.6],[26.9,53.5],[26.6,54.4],[26.6,55],[26.9,55.7],[27.1,56.2],[27,56.8],[26.4,57.1],[25.75,57.4],[25.65,57.8],[25.5,58.8],[25.4,59.6],[25.3,60.6],[25.15,61.5],[25.1,62.3],[25.2,63.3],[25.35,64.4],[25.3,65.4],[25,66.4],[24.8,66.9],[24.3,67.3],[23.8,67.6],[23.6,68.2],[23.2,68.5],[22.85,68.95],[22.8,69.3],[22.75,69.75],[22.95,70.2],[22.9,70.45],[22.55,70.25],[22.45,69.75],[22.4,69.2],[22.25,69],[21.6,69.6],[20.9,70.35],[20.75,71],[21.1,71.8],[22.3,72.6],[21.1,72.65],[20.4,72.8],[19.9,72.75],[19,72.82],[18.5,72.95],[17.5,73.15],[16.6,73.35],[15.5,73.75],[14.8,74.1],[13.9,74.55],[12.9,74.8],[11.9,75.3],[11,75.85],[10,76.2],[9,76.5],[8.3,77.1],[8.08,77.55],[8.8,78.2],[9.25,78.9],[9.5,79.3],[10.3,79.85],[11.4,79.75],[12.6,80.2],[13.6,80.3],[15,80.05],[15.9,80.8],[16.4,81.7],[17,82.3],[17.6,83.3],[35,84],[35,33],[28,33]];
+const AFRICA = [[28,33],[27.2,33.8],[26.1,34.3],[25,34.9],[24,35.5],[23,35.8],[22,36.9],[21,37.2],[20,37.3],[19,37.6],[18,38.6],[17,39],[16,39.4],[15.6,39.5],[15,40],[14.4,41],[13.5,41.8],[12.9,42.6],[12.5,43.3],[11.8,43.15],[11.55,43.3],[11.4,44],[10.6,44.6],[10.45,45.1],[10.6,46],[11,47.5],[11.2,48.6],[11.3,49.6],[11.5,50.5],[11.85,51.25],[11,51.15],[10,50.9],[9,50.6],[8,50.1],[6.5,49.2],[5,48.3],[3,47],[1,44.5],[-2,41],[-2,30],[28,30]];
+const SOCOTRA = [[12.35,53.3],[12.55,53.55],[12.7,53.9],[12.65,54.3],[12.5,54.55],[12.3,54.2],[12.25,53.7]];
+const LANKA = [[9.8,80.1],[9.2,79.9],[8.5,79.85],[7.6,79.8],[6.95,79.84],[6.3,80],[5.95,80.5],[6.1,81.1],[6.7,81.75],[7.6,81.85],[8.5,81.3],[9.3,80.9],[9.8,80.3]];
+const LISTED = [[22.3,59.62],[22.708,59.908],[25.175,61.625],[31,61.625],[31,47],[22.3,47]];
+const LON0 = 38, LON1 = 82, LAT0 = 4.5, LAT1 = 28;
+const LABELS = [["Jebel Ali", 25.02, 55.03, -8, -6, "end"], ["Khor Fakkan, Fujairah, Sohar", 24.4, 56.9, 4, 22, "start"], ["Duqm", 19.66, 57.73, -8, 4, "end"], ["Salalah", 16.94, 54.01, -8, 16, "end"], ["Jeddah", 21.48, 39.17, 8, 4, "start"], ["Mundra", 22.74, 69.71, 8, -4, "start"], ["Nhava Sheva", 18.95, 72.93, 8, 4, "start"], ["Colombo", 6.95, 79.83, -8, 4, "end"]];
+function drawMap(card) {
+  const svg = $("#map");
+  const W = svg.clientWidth || 600;
+  const H = Math.round(W * (LAT1 - LAT0) / ((LON1 - LON0) * 0.96));
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("height", H);
+  const X = (lon) => ((lon - LON0) / (LON1 - LON0)) * W;
+  const Y = (lat) => ((LAT1 - lat) / (LAT1 - LAT0)) * H;
+  const path = (pts, close) => pts.map(([la, lo], i) => (i ? "L" : "M") + X(lo).toFixed(1) + " " + Y(la).toFixed(1)).join("") + (close ? "Z" : "");
+  const fs = W < 520 ? 13 : 14;
+  const from = state.position;
+  const parts = [];
+  parts.push(`<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="var(--brown)" fill-opacity=".1"/><line x1="0" y1="0" x2="0" y2="8" stroke="var(--brown)" stroke-width="2" stroke-opacity=".45"/></pattern></defs>`);
+  parts.push(`<path d="${path(LISTED, true)}" fill="url(#hatch)"/>`);
+  for (const poly of [ASIA, AFRICA, SOCOTRA, LANKA]) parts.push(`<path d="${path(poly, true)}" fill="var(--landf)" stroke="var(--brown)" stroke-opacity=".55" stroke-width="1"/>`);
+  parts.push(`<path d="${path([[22.708, 59.908], [25.175, 61.625]])}" stroke="var(--brown)" stroke-width="2" stroke-dasharray="6 4" fill="none"/>`);
+  const routes = [];
+  for (const o of card.options) {
+    if (o.option === "hold") continue;
+    const wp = WP[from] && WP[from][o.dest];
+    if (!wp) continue;
+    const pts = [PTS[from], ...wp.map((w) => PTS[w]), PTS[o.dest]];
+    const isPick = o.label === card.pick;
+    const cls = isPick ? 2 : o.recommendable ? 1 : 0;
+    routes.push([cls, `<path d="${path(pts)}" fill="none" stroke="${isPick ? "var(--mag)" : o.recommendable ? "var(--ink)" : "var(--grey)"}" stroke-width="${isPick ? 4 : 2}" ${cls === 0 ? 'stroke-dasharray="5 5"' : ""} stroke-linejoin="round" stroke-linecap="round"/>`]);
+    if (isPick && o.onward) routes.push([2, `<path d="${path([PTS[o.dest], PTS["Jebel Ali"]])}" fill="none" stroke="var(--mag)" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round"/>`]);
+  }
+  routes.sort((a, b) => a[0] - b[0]).forEach((r) => parts.push(r[1]));
+  for (const p of ["Jebel Ali", "Khor Fakkan", "Fujairah", "Sohar", "Duqm", "Salalah", "Jeddah", "Mundra", "Nhava Sheva", "Colombo"]) parts.push(`<circle cx="${X(PTS[p][1])}" cy="${Y(PTS[p][0])}" r="4" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>`);
+  const halo = `paint-order="stroke" stroke="var(--sea)" stroke-width="4" stroke-linejoin="round"`;
+  for (const [t, la, lo, dx, dy, a] of LABELS) parts.push(`<text x="${X(lo) + dx}" y="${Y(la) + dy}" text-anchor="${a}" font-size="${fs}" fill="var(--ink)" ${halo}>${esc(t)}</text>`);
+  parts.push(`<text x="${X(56.4)}" y="${Y(26.55) - 10}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="var(--crit)" ${halo}>Hormuz</text>`);
+  parts.push(`<text x="${X(61.2)}" y="${Y(24.2)}" font-size="${fs}" fill="var(--brown)" font-style="italic" ${halo}>listed</text>`);
+  const s = PTS[from];
+  const hold = card.options.find((o) => o.option === "hold");
+  const holdAt = M.POSITIONS[from].inListed ? PTS.H1 : s;
+  parts.push(`<circle cx="${X(holdAt[1])}" cy="${Y(holdAt[0])}" r="11" fill="none" stroke="${hold && hold.label === card.pick ? "var(--mag)" : hold && hold.recommendable ? "var(--ink)" : "var(--grey)"}" stroke-width="2" stroke-dasharray="3 3"/>`);
+  parts.push(`<path d="M${X(s[1])} ${Y(s[0]) - 9} L${X(s[1]) + 7} ${Y(s[0]) + 7} L${X(s[1]) - 7} ${Y(s[0]) + 7}Z" fill="var(--mag)" stroke="var(--panel)" stroke-width="1.5"/>`);
+  parts.push(`<text x="${X(s[1]) + 14}" y="${Y(s[0]) + 18}" font-size="${fs}" font-weight="800" fill="var(--ink)" ${halo}>${from} ship</text>`);
+  svg.innerHTML = parts.join("");
+}
+let lastCard = null;
+const ro = new ResizeObserver(() => { if (lastCard) drawMap(lastCard); });
+ro.observe($("#map"));
+
+// ---------- card id ----------
+function fnv(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, "0"); }
+
+// ---------- messages ----------
+function drafts(card) {
+  const p = state, pick = card.options.find((o) => o.label === card.pick) || null;
+  const id = card.id, tl = card.timeline, pf = card.plan_fuel;
+  const steps = card.steps.map((s) => `Step ${s.step}: ${s.text}.`).join("\n   ");
+  const boxes = p.n20 + p.n40 + p.nReefer;
+  const sit = "JMIC Update 001 (grade A, 1 Mar 2026) raises the regional threat to CRITICAL after attacks on merchant ships in the Gulf of Oman, the Musandam approaches and UAE waters. Iran reportedly bans Hormuz transit (JMIC Advisory Note 001-26, 28 Feb). Steamship Mutual L.478: Gulf war cover cancelled 72 h after 00:00 GMT 1 Mar.";
+  const ops = ["Duty ops manager", "Head of network ops"];
+  const out = [];
+  const listedPick = pick && pick.risk.tier === "High";
+  out.push({ key: "master", title: "Voyage instruction", to: "Master, MV Scenario Express", channel: "Email over VSAT; Inmarsat-C text if VSAT is down",
+    needs: listedPick ? [ops, ["CSO"]] : [ops], backup: `Head of network ops from ${tl.backup_approver_after}`,
+    body: `CARD ${id}   ISSUED ${tl.card_issued}\n1. SITUATION: ${sit}\n2. INSTRUCTION:\n   ${pick ? steps : "Hold position outside listed waters. No option passes the safety, fuel and port checks; the CSO and the master will be consulted and a further instruction follows."}\n3. ${listedPick ? `Entry to listed waters for ${pick.dest} is approved by the CSO. Report before entering.` : "Do not enter waters west of the line Ras al Hadd to the Iran-Pakistan border (JWLA-032 listed area) without a further approved instruction."}\n4. FUEL: ${pf ? `plan need ${t1(pf.need_t)} t, ${t1(pf.margin_t)} t above the ${fmt(p.reserve_t)} t reserve${pf.refuel ? `; refuel at ${pf.refuel} before the reserve is reached` : ""}` : "confirm fuel on board now"}. Chief engineer to confirm fuel on board in the next noon report.\n5. Expect GNSS and AIS interference (UKMTO Advisory 003-26). Report position by Inmarsat-C if VSAT fails.\n6. Nothing in this instruction limits the master's authority under SOLAS V/34-1.\nAcknowledge receipt.` });
+  if (pick && ["divert", "reroute", "turn_back"].includes(pick.option)) {
+    out.push({ key: "port", title: "Berth and cargo request", to: `${pick.dest} port agent`, channel: "DCSA Port Call where accepted, else email; pre-arrival data through the national Maritime Single Window", needs: [ops], backup: "Head of network ops",
+      body: `CARD ${id}\nMV Scenario Express, 6,500 TEU, draught 14.0 m, Liberia flag.\nRequest an unplanned call at ${pick.dest}. ETA about ${tl.eta_pick}.\nCargo to discharge: ${fmt(boxes)} boxes (${fmt(p.n20)} x 20 ft, ${fmt(p.n40)} x 40 ft dry, ${fmt(p.nReefer)} x 40 ft reefer), ${fmt(card.derived.teu)} TEU.\nReefer plugs needed: ${fmt(p.nReefer)}. Dangerous goods: ${fmt(p.nDG)} boxes of IMDG classes 3, 8 and 9, including ${fmt(p.nDGclass1)} of class 1.4S.\nPlease confirm berth window, reefer plugs, DG acceptance, yard space and bunker availability${tl.hold_until ? ` by ${tl.hold_until}` : ""}.` });
+  }
+  out.push({ key: "ja", title: pick && pick.option === "hold" ? "Delay notice" : "Call cancellation", to: "Jebel Ali terminal and agent", channel: "DCSA Port Call or email", needs: [ops], backup: "Head of network ops",
+    body: `CARD ${id}\nMV Scenario Express, original ETA Jebel Ali ${tl.original_eta_jebel_ali}.\n${pick && pick.option !== "hold" && pick.option !== "continue" ? `The call is cancelled. Cargo will be discharged at ${pick.dest}${p.eov_invoked ? " under End of Voyage" : ""} and moved on by road.` : `The ship is holding outside the listed area until the strait reopens (planning horizon ${fmt(p.closure_days)} days). New ETA to follow.`}` });
+  const eov = pick && ["divert", "reroute", "turn_back"].includes(pick.option) && p.eov_invoked;
+  const L = pick ? pick.cost.lines : {};
+  out.push({ key: "cargo", title: eov ? "End of Voyage notice" : "Delay notice", to: "Cargo owners and forwarders on this sailing", channel: "Email and customer portal; DCSA Track & Trace event where subscribed",
+    needs: eov ? [ops, ["Commercial or legal"]] : [ops], backup: "Head of network ops",
+    body: eov ? `CARD ${id}\nUnder the war clause of the bill of lading, the voyage of MV Scenario Express will end at ${pick.dest}. Cargo will be available there from about ${tl.eta_pick}.\nOnward transport, storage and handling are for the cargo's account. Estimates for the whole sailing (assumed rates): ${L.trucking ? `trucking ${usd(L.trucking.usd)}, ` : ""}${L.handling ? `handling ${usd(L.handling.usd)}, ` : ""}storage ${usd((L.storage || { usd: 0 }).usd)}, reefer power ${usd((L.reefer_power || { usd: 0 }).usd)}${L.relay ? `, relay ${usd(L.relay.usd)}` : ""}.\nReefer and DG cargo owners: please confirm onward arrangements by ${tl.decision_deadline}.` :
+      `CARD ${id}\nMV Scenario Express is ${pick && pick.option === "hold" ? `holding outside the listed area until the strait reopens (planning horizon ${fmt(p.closure_days)} days)` : pick ? `proceeding as follows: ${pick.label}` : "holding outside the listed area while options are reviewed"}. We will update you within 24 hours.` });
+  out.push({ key: "ins", title: "Route change notice", to: "War-risk underwriters and P&I club, via broker", channel: "Email", needs: [["CSO", "Duty ops manager"]], backup: "Duty ops manager",
+    body: `CARD ${id}\nMV Scenario Express, Liberia flag, no US, UK or Israeli links${p.links_us_uk_il ? " (CORRECTION: links reported; see card)" : ""}. Position ${M.POSITIONS[p.position].label} at ${tl.card_issued}.\nPlan: ${card.steps.map((s) => s.text).join("; then ")}.\n${pick && pick.cost.war_risk.blocks ? `The plan enters JWC-listed waters: please quote additional premium for ${pick.cost.war_risk.blocks} x 7 days.` : "The plan stays outside JWC-listed waters until the strait reopens."}` });
+  out.push({ key: "ukmto", title: "Position report (the master sends)", to: "UKMTO", channel: "Master's own report", needs: [["Master"]], backup: "None: the master sends",
+    body: `MV Scenario Express. Position ${M.POSITIONS[p.position].label} at ${tl.card_issued}. ${pick ? `Intention: ${card.steps.map((s) => s.text).join("; then ")}.` : "Holding outside the listed area."} Speed ${p.speed_kn} kn.` });
+  return out;
+}
+function needsText(m) { return m.needs.map((g) => g.join(" or ")).join(" + "); }
+function msgStatus(m, st) {
+  if (st.rejected) return ["rejected", `Rejected by ${st.rejected}`];
+  const done = m.needs.every((g) => g.some((r) => st.by.includes(r)));
+  if (done) return ["approved", `Approved by ${st.by.join(" and ")}. Logged; nothing is sent from this demo.`];
+  if (st.by.length) return ["", `Approved by ${st.by.join(", ")}; still needs ${m.needs.filter((g) => !g.some((r) => st.by.includes(r))).map((g) => g.join(" or ")).join(" + ")}`];
+  return ["", `Awaiting ${needsText(m)}`];
+}
+function stamp() { const d = new Date(); return d.toISOString().slice(0, 10) + " " + d.toISOString().slice(11, 19) + " UTC"; }
+function renderMsgs(card) {
+  const list = drafts(card);
+  for (const m of list) if (!msgState[m.key]) msgState[m.key] = { by: [], rejected: null, text: null, editing: false };
+  $("#msgs").innerHTML = list.map((m) => { const st = msgState[m.key]; const [cls, txt] = msgStatus(m, st);
+    return `<article class="msg ${cls}" data-key="${m.key}"><header><h3>${esc(m.title)}</h3><span class="note">To ${esc(m.to)}</span></header>
+      <div class="note">Channel: ${esc(m.channel)} · Approver: ${esc(needsText(m))} · Backup: ${esc(m.backup)} · Deadline: ${esc(card.timeline.decision_deadline)}</div>
+      <textarea aria-label="Draft to ${esc(m.to)}" ${st.editing ? "" : "readonly"} id="tx-${m.key}">${esc(st.text ?? m.body)}</textarea>
+      <div class="acts"><button class="primary" data-a="approve">Approve</button><button data-a="edit">${st.editing ? "Save edit" : "Edit"}</button><button data-a="reject">Reject</button><span class="note" aria-live="polite">${esc(txt)}</span></div></article>`; }).join("");
+  renderLog();
+}
+function renderLog() {
+  $("#log").innerHTML = `<thead><tr><th>Logged (UTC, your clock)</th><th>Card</th><th>Message</th><th>Action</th><th>By</th></tr></thead><tbody>${log.length ? log.slice().reverse().map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join("") : `<tr><td colspan="5">No actions yet. The card opened at ${esc(lastCard ? lastCard.timeline.card_issued : "")} with every message awaiting approval.</td></tr>`}</tbody>`;
+}
+$("#msgs").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  const art = b.closest(".msg"); const key = art.dataset.key; const st = msgState[key];
+  const m = drafts(lastCard).find((x) => x.key === key); const role = $("#role").value;
+  if (b.dataset.a === "approve") {
+    if (st.rejected) { st.rejected = null; }
+    if (!m.needs.some((g) => g.includes(role))) { art.querySelector(".acts .note").textContent = `${role} cannot approve this. It needs ${needsText(m)}.`; return; }
+    if (!st.by.includes(role)) st.by.push(role);
+    log.push([stamp(), lastCard.id, m.title, "approved", role]);
+  } else if (b.dataset.a === "edit") {
+    if (st.editing) { st.text = $("#tx-" + key).value; st.editing = false; st.by = []; log.push([stamp(), lastCard.id, m.title, "edited (approvals reset)", role]); }
+    else st.editing = true;
+  } else if (b.dataset.a === "reject") { st.rejected = role; st.by = []; log.push([stamp(), lastCard.id, m.title, "rejected", role]); }
+  renderMsgs(lastCard);
+});
+
+// ---------- render ----------
+function render() {
+  const card = M.computeCard(state);
+  card.id = "HMZ-" + fnv(JSON.stringify(state)).toUpperCase();
+  if (cardVersion && cardVersion !== card.id) {
+    if (Object.values(msgState).some((s) => s.by.length || s.rejected || s.text)) log.push([stamp(), card.id, "All messages", `card ${cardVersion} superseded; approvals lapse`, "system"]);
+    msgState = {};
+  }
+  cardVersion = card.id;
+  lastCard = card;
+  syncFields();
+  const pick = card.options.find((o) => o.label === card.pick) || null;
+  $("#lookahead").hidden = !(state.extra_listed_ports || []).length;
+  $("#posLabel").textContent = M.POSITIONS[state.position].label;
+  const atDefaults = JSON.stringify(state) === JSON.stringify(M.DEFAULTS);
+  $("#chips").innerHTML = [
+    `<span class="chip">Card ${esc(card.id)}</span>`,
+    `<span class="chip warn">Decision due ${esc(card.timeline.decision_deadline)}; backup approver from ${esc(card.timeline.backup_approver_after)}</span>`,
+    `<span class="chip">Model ${esc(card.model_version)}</span>`,
+    `<span class="chip ${shaOk === true ? "good" : shaOk === false ? "bad" : ""}">card_model.js SHA-256 ${shaOk === true ? "matches the doc" : shaOk === false ? "does not match the doc" : "checking"}</span>`,
+    `<span class="chip ${golden === true ? "good" : golden === false ? "bad" : ""}">${golden === true ? "Reproduces the doc's worked example exactly" : golden === false ? "Does not reproduce the worked example" : "Checking the worked example"}</span>`,
+    atDefaults ? "" : `<span class="chip warn">Inputs changed: not the worked example</span>`,
+  ].join("");
+
+  // recommendation
+  const pf = card.plan_fuel;
+  if (pick) {
+    const two = card.steps.length === 2;
+    const why = pick.option === "hold"
+      ? `Holding is the cheapest option that passes every gate: it stays outside listed waters${pick.fuel.refuel ? `, refuels at ${pick.fuel.refuel.port}` : ""} and needs no port to accept the cargo.`
+      : `${pick.dest} is the cheapest option that passes every gate. Risk is ${pick.risk.tier}: ${pick.risk.why}. It keeps ${t1(pick.fuel.margin_t)} t of fuel above the reserve, and no port check blocks it.${two ? ` Holding ${card.steps[0].text.match(/(\d+) h/)[1]} h first costs ${usd(card.steps[0].cost_usd)} and keeps the cheaper choices open if a port confirms or the strait reopens.` : ""}`;
+    const unconf = [...pick.confirm, "war-risk quote for 1 March (rate assumed)", `closure length (${fmt(state.closure_days)} days, assumed)`];
+    if (pick.onward) unconf.push("trucking rates and Omani road capacity (assumed)");
+    $("#rec").className = "rec";
+    $("#rec").innerHTML = `<h2>Recommendation</h2><ol>${card.steps.map((s) => `<li><b>${esc(s.text)}.</b><br><span class="meta">${usd(s.cost_usd)}</span></li>`).join("")}</ol>
+      <div class="meta">Plan total, ship and cargo</div><div class="big">${usd(card.plan_total_usd)}</div>
+      <dl class="kv"><dt>Fuel</dt><dd>${pf ? `Need ${t1(pf.need_t)} t; ${t1(pf.margin_t)} t above the ${fmt(state.reserve_t)} t reserve${pf.refuel ? ` with a refuel at ${esc(pf.refuel)}` : ""}${pf.limited_by_fuel ? " (hold window cut by fuel)" : ""}` : ""}</dd>
+      ${card.breakeven_days != null ? `<dt>Break-even</dt><dd>Cheaper than holding only if the strait stays shut longer than ${fmt(card.breakeven_days, 1)} days (planning horizon ${fmt(state.closure_days)})</dd>` : ""}
+      <dt>Why</dt><dd>${esc(why)}</dd>
+      <dt>Not confirmed</dt><dd>${esc(unconf.join("; "))}</dd>
+      ${card.cheaper_blocked.length ? `<dt>Cheaper, blocked</dt><dd>${card.cheaper_blocked.map((c) => `${esc(c.label)} saves ${usd(c.saves_usd)} but ${esc(c.blocked_by.join("; ").toLowerCase())}`).join(". ")}.</dd>` : ""}</dl>`;
+  } else {
+    $("#rec").className = "rec none";
+    $("#rec").innerHTML = `<h2>No option passes the gates</h2><ol><li><b>${esc(card.steps[0].text)}.</b><br><span class="meta">${usd(card.steps[0].cost_usd)} for ${fmt(state.review_hours)} h</span></li></ol><p>Nothing is sent. Each option and what blocks it:</p><ul>${card.options.map((o) => `<li>${esc(o.label)}: ${esc(o.blocked_by.join("; "))}</li>`).join("")}</ul>`;
+  }
+  const tl = card.timeline;
+  $("#timeline").innerHTML = [["Card issued", tl.card_issued], ["Backup approver from", tl.backup_approver_after], ["Decision deadline", tl.decision_deadline], ["Hold until", tl.hold_until || "no hold step"], [pick ? `ETA ${pick.dest === "Jebel Ali" ? "Jebel Ali" : pick.dest}` : "ETA", tl.eta_pick || "none"], ["Original ETA Jebel Ali", tl.original_eta_jebel_ali]]
+    .map(([a, b]) => `<div>${esc(a)}<b>${esc(b)}</b></div>`).join("");
+
+  // event
+  $("#evHead").textContent = "What happened: " + M.EVENT.headline;
+  $("#evConf").textContent = M.EVENT.confirmation;
+  $("#evSrc").innerHTML = M.EVENT.sources.map((s) => `<li><span class="grade ${s.grade}">${s.grade}</span><span><b>${esc(s.date)}</b> ${esc(s.text)}. <a href="${esc(s.url)}">Source</a></span></li>`).join("") +
+    ((state.extra_listed_ports || []).length ? `<li><span class="grade">A</span><span><b>2026-03-03 (look-ahead)</b> JWC JWLA-033 adds Bahrain, Kuwait, Oman and Qatar to the listed areas. Used here only to show a fresh card.</span></li>` : "");
+
+  // options
+  $("#opts").innerHTML = ORDER.map((k) => { const o = card.best[k]; if (!o) return "";
+    const isPick = o.label === card.pick;
+    const st = isPick ? ["pick", "Recommended"] : o.recommendable ? ["ok", "Allowed"] : ["blocked", "Blocked: " + o.blocked_by.join("; ")];
+    return `<div class="opt ${isPick ? "pick" : ""}"><h3>${NAMES[k]}</h3><div class="sub">${esc(o.label)}<br>${esc(o.route)}</div>
+      <dl><dt>Extra ship days</dt><dd>${sd(o.extra_ship_days)}</dd><dt>Cargo delay</dt><dd>${fmt(o.cargo_delay_days, 2)} d</dd>
+      <dt>Fuel need</dt><dd>${t1(o.fuel.need_t)} t</dd><dt>Above reserve</dt><dd class="${o.fuel.ok ? "pass" : "fail"}">${t1(o.fuel.margin_t)} t</dd>
+      <dt>Carrier</dt><dd>${rng(o.cost.carrier_low, o.cost.carrier_high)}</dd><dt>Cargo</dt><dd>${m2(o.cost.cargo)}</dd><dt><b>Total</b></dt><dd><b>${rng(o.cost.total_low, o.cost.total_high)}</b></dd></dl>
+      <div><span class="tier t-${o.risk.tier.toLowerCase()}">${o.risk.tier}</span> <span class="why">${esc(o.risk.why)}</span></div>
+      ${o.fuel.note ? `<div class="why">Fuel: ${esc(o.fuel.note)}</div>` : ""}
+      <div class="status ${st[0]}">${esc(st[1])}</div></div>`; }).join("");
+  const sorted = card.options.slice().sort((a, b) => a.cost.total_high - b.cost.total_high);
+  const mx = Math.max(...sorted.map((o) => o.cost.total_high), 1);
+  $("#bars").innerHTML = sorted.map((o) => { const w = Math.max(0, o.cost.total_high / mx * 100); const c = o.label === card.pick ? "pick" : o.recommendable ? "ok" : "";
+    return `<div class="bar"><span>${esc(o.label.replace("Reroute: Red Sea landbridge via", "Reroute via"))}${o.recommendable ? "" : " (blocked)"}</span><div class="track"><div class="fill ${c}" style="width:${w.toFixed(1)}%"></div><span class="val ${w < 30 ? "out" : ""}" style="${w < 30 ? `left:calc(${w.toFixed(1)}% + 6px)` : ""}">${rng(o.cost.total_low, o.cost.total_high)}</span></div></div>`; }).join("");
+
+  // candidates and checks
+  $("#cands").innerHTML = `<thead><tr><th>Candidate</th><th>Sea nm</th><th>Extra ship days</th><th>Cargo delay</th><th>Fuel need / above reserve (t)</th><th>Risk</th><th>Total USD m</th><th>Status</th></tr></thead><tbody>${card.options.map((o) =>
+    `<tr class="${o.label === card.pick ? "pickrow" : ""}"><td>${esc(o.label)}</td><td class="n">${fmt(o.nm)}</td><td class="n">${sd(o.extra_ship_days)}</td><td class="n">${fmt(o.cargo_delay_days, 2)}</td><td class="n">${t1(o.fuel.need_t)} / <span class="${o.fuel.ok ? "pass" : "fail"}">${t1(o.fuel.margin_t)}</span></td><td><span class="tier t-${o.risk.tier.toLowerCase()}">${o.risk.tier}</span></td><td class="n">${rng(o.cost.total_low, o.cost.total_high)}</td><td>${o.label === card.pick ? "Recommended" : o.recommendable ? "Allowed" : esc("Blocked: " + o.blocked_by.join("; "))}</td></tr>`).join("")}</tbody>`;
+  const seen = new Set(); const withChecks = card.options.filter((o) => o.checks.length && o.dest !== "Jebel Ali" && !seen.has(o.dest) && seen.add(o.dest));
+  const cell = (c) => `<span class="${c.result === "pass" ? "pass" : c.result === "fail" ? "fail" : "unc"}">${c.result}</span><br><span class="why">${esc(c.text)}</span>`;
+  $("#checks").innerHTML = `<thead><tr><th>Port</th><th>Listed</th><th>Draught 14.0 m</th><th>Reefer plugs</th><th>DG boxes</th><th>Bunkers</th><th>Operating, yard</th><th>Blocks on</th></tr></thead><tbody>${withChecks.map((o) =>
+    `<tr><td><b>${esc(o.dest)}</b></td>${o.checks.map((c) => `<td>${cell(c)}</td>`).join("")}<td>${esc(o.checks.filter((c) => c.blocking).map((c) => c.name.startsWith("Draught") ? "draught" : c.name.startsWith("Reefer") ? "reefer plugs" : "yard full").join(", ") || "nothing")}</td></tr>`).join("")}</tbody>`;
+
+  // costs
+  if (pick) {
+    const L = pick.cost.lines;
+    const names = { ship_time: "Ship time", fuel: "Fuel", trucking: "Trucking", storage: "Storage", reefer_power: "Reefer power", inventory: "Inventory carrying", handling: "Handling", relay: "Relay" };
+    $("#costHead").textContent = `Cost of ${pick.label.toLowerCase()}, line by line`;
+    $("#lines").innerHTML = `<thead><tr><th>Line</th><th>Paid by</th><th class="n">USD</th></tr></thead><tbody>${Object.entries(L).map(([k, v]) => `<tr><td>${esc(names[k] || k)}</td><td>${esc(v.payer)}</td><td class="n">${neg(v.usd)}${fmt(Math.abs(v.usd))}</td></tr>`).join("")}
+      <tr><td>War risk (${pick.cost.war_risk.blocks} x 7 days)</td><td>carrier</td><td class="n">${fmt(pick.cost.war_risk.low)} to ${fmt(pick.cost.war_risk.high)}</td></tr>
+      <tr><td><b>Carrier</b></td><td></td><td class="n"><b>${rng(pick.cost.carrier_low, pick.cost.carrier_high)} m</b></td></tr>
+      <tr><td><b>Cargo</b></td><td></td><td class="n"><b>${m2(pick.cost.cargo)} m</b></td></tr>
+      <tr><td><b>Total</b></td><td></td><td class="n"><b>${usd(pick.cost.total_low)}${pick.cost.total_low !== pick.cost.total_high ? " to " + fmt(pick.cost.total_high) : ""}</b></td></tr></tbody>`;
+    const ga = card.derived.cargo_value / (card.derived.cargo_value + state.hull_value) * 100;
+    $("#costNote").textContent = `Kept out of the total: an emergency surcharge of ${usd(card.derived.surcharge_transfer)} that moves money from cargo to carrier (CMA CGM scale of 28 Feb 2026, used as a stand-in). If general average were declared after a casualty, cargo's share would be up to ${fmt(ga, 1)}% (cargo value ÷ cargo plus hull; freight at risk unknown). Holding costs ${usd(card.derived.hold_per_day)} a day.`;
+  } else { $("#costHead").textContent = "No pick, so no cost breakdown"; $("#lines").innerHTML = ""; $("#costNote").textContent = ""; }
+
+  // sensitivity
+  const S = M.sensitivity(state);
+  const SN = { closure_days: "Closure length", trucking_rates: "Trucking rates", cargo_value: "Cargo value", hire_per_day: "Ship hire", fuel_price: "Fuel price", war_rates: "War-risk rates", clearance_per_day: "Port clearance rate", road_circuity: "Road circuity" };
+  const first = (r) => r.ranking.find((x) => !x.endsWith("(blocked)")) || "none";
+  $("#sens").innerHTML = `<thead><tr><th>Input</th><th>Largest change</th><th>Pick at −20%</th><th>Pick at +20%</th><th>Pick changes?</th></tr></thead><tbody>${S.top3.map((x) =>
+    `<tr><td>${esc(SN[x.name] || x.name)}</td><td class="n">${usd(x.max_delta_usd)}</td><td>${esc(x.minus20.pick || "none")}<br><span class="why">cheapest allowed: ${esc(first(x.minus20))}</span></td><td>${esc(x.plus20.pick || "none")}<br><span class="why">cheapest allowed: ${esc(first(x.plus20))}</span></td><td>${x.minus20.pick === S.base_pick && x.plus20.pick === S.base_pick ? "No" : "Yes"}</td></tr>`).join("")}</tbody>`;
+  $("#sensNext").textContent = "Next: " + S.all_inputs.slice(3).map((x) => `${SN[x.name] || x.name} ${usd(x.max_delta_usd)}`).join("; ") + ".";
+
+  // score
+  const sc = M.scoreReplay(card.steps);
+  $("#split").innerHTML = `<thead><tr><th>Option</th><th class="n">Scored rows</th><th>Rows</th></tr></thead><tbody>${ORDER.map((k) => `<tr><td>${NAMES[k]}</td><td class="n">${sc.split[k]}</td><td>${esc(M.ANSWER_KEY_SCORED.filter((r) => r.option === k).map((r) => `${r.id} ${r.who}`).join("; "))}</td></tr>`).join("")}</tbody>`;
+  $("#steps").innerHTML = `<thead><tr><th>Step</th><th>Agent's option</th><th>Match</th><th class="n">Share</th></tr></thead><tbody>${sc.per_step.map((s) => `<tr><td>${s.step}</td><td>${NAMES[s.option]}</td><td>${s.match ? "Yes: " + esc(s.matched_rows.join(", ")) : "No"}</td><td class="n">${esc(s.share)}</td></tr>`).join("")}</tbody>`;
+
+  // model info
+  $("#modelInfo").innerHTML = [`card_model.js version ${esc(card.model_version)}, decision time ${esc(card.decision_time)}`, `Expected SHA-256 (from the doc): ${MODEL_SHA.slice(0, 8)}…${MODEL_SHA.slice(-4)}`, `Golden file: worked_example_expected.json`, `Event sources: JMIC and UKMTO advisories (grade A), Steamship Mutual L.478 and carrier notices (grade B), linked above`]
+    .map((x) => `<li>${x}</li>`).join("");
+
+  drawMap(card);
+  renderMsgs(card);
+}
+
+// ---------- wire up ----------
+buildFields();
+$("#fields").addEventListener("change", onField);
+$("#presets").innerHTML = PRESETS.map(([n], i) => `<button data-i="${i}">${esc(n)}</button>`).join("");
+$("#presets").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; setState({ ...clone(M.DEFAULTS), ...clone(PRESETS[+b.dataset.i][1]) }); });
+$("#undo").addEventListener("click", () => { if (undo.length) { state = undo.pop(); render(); } });
+$("#reset").addEventListener("click", () => setState(clone(M.DEFAULTS)));
+$("#copyF").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("#formulas").textContent); $("#copied").textContent = "Copied."; } catch { $("#copied").textContent = "Copy was blocked; select the text instead."; } });
+render();
+
+// Checks: the model file's hash and the worked example against the golden file.
+const deq = (a, b) => { if (a === b) return true; if (typeof a !== typeof b || a === null || b === null || typeof a !== "object") return false; if (Array.isArray(a) !== Array.isArray(b)) return false; const ka = Object.keys(a), kb = Object.keys(b); if (ka.length !== kb.length) return false; return ka.every((k) => deq(a[k], b[k])); };
+fetch("../model/card_model.js").then((r) => r.arrayBuffer()).then((b) => crypto.subtle.digest("SHA-256", b)).then((h) => { shaOk = [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, "0")).join("") === MODEL_SHA; render(); }).catch(() => { shaOk = "checking"; });
+fetch("../model/worked_example_expected.json").then((r) => r.json()).then((exp) => { golden = deq(JSON.parse(JSON.stringify(goldenSummary())), exp); render(); }).catch(() => { golden = false; render(); });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+from,to,route,via_waypoints,distance_nm_estimate,days_at_14kn,days_at_18kn,enters_listed_area_1mar
+P1 Gulf of Oman approach (24.50N 58.50E),Jebel Ali,through the Strait of Hormuz,Hormuz E; Hormuz TSS N; Hormuz TSS W; Gulf W,294,0.9,0.7,yes
+P1 Gulf of Oman approach (24.50N 58.50E),Khor Fakkan,outside the strait,direct,127,0.4,0.3,yes
+P1 Gulf of Oman approach (24.50N 58.50E),Fujairah,outside the strait,direct,123,0.4,0.3,yes
+P1 Gulf of Oman approach (24.50N 58.50E),Sohar,outside the strait,direct,102,0.3,0.2,yes
+P1 Gulf of Oman approach (24.50N 58.50E),Duqm,outside the strait,Ras al Hadd off; Masirah SE off,378,1.1,0.9,yes
+P1 Gulf of Oman approach (24.50N 58.50E),Salalah,outside the strait,Ras al Hadd off; Masirah SE off; Ras Madrakah off; Hallaniyat S off; Mirbat off,664,2.0,1.5,yes
+P1 Gulf of Oman approach (24.50N 58.50E),Colombo,turn back east,Ras al Hadd off; Cape Comorin off,1635,4.9,3.8,yes
+P1 Gulf of Oman approach (24.50N 58.50E),Nhava Sheva,turn back east,Ras al Hadd off,895,2.7,2.1,yes
+P1 Gulf of Oman approach (24.50N 58.50E),Mundra,turn back east,Ras al Hadd off,674,2.0,1.6,yes
+P2 Arabian Sea (20.00N 62.00E),Jebel Ali,through the Strait of Hormuz,Ras al Hadd off; Hormuz E; Hormuz TSS N; Hormuz TSS W; Gulf W,627,1.9,1.5,yes
+P2 Arabian Sea (20.00N 62.00E),Khor Fakkan,outside the strait,Ras al Hadd off,452,1.3,1.0,yes
+P2 Arabian Sea (20.00N 62.00E),Fujairah,outside the strait,Ras al Hadd off,445,1.3,1.0,yes
+P2 Arabian Sea (20.00N 62.00E),Sohar,outside the strait,Ras al Hadd off; Muscat off,415,1.2,1.0,yes
+P2 Arabian Sea (20.00N 62.00E),Duqm,outside the strait,direct,242,0.7,0.6,no
+P2 Arabian Sea (20.00N 62.00E),Salalah,outside the strait,Hallaniyat S off; Mirbat off,499,1.5,1.2,no
+P2 Arabian Sea (20.00N 62.00E),Colombo,turn back east,Cape Comorin off,1311,3.9,3.0,no
+P2 Arabian Sea (20.00N 62.00E),Nhava Sheva,turn back east,direct,622,1.9,1.4,no
+P2 Arabian Sea (20.00N 62.00E),Mundra,turn back east,direct,461,1.4,1.1,no
+Khor Fakkan,Jebel Ali,reference: through the strait,Hormuz E; Hormuz TSS N; Hormuz TSS W; Gulf W,217,0.6,0.5,yes
+Colombo,Jebel Ali,reference: normal Asia leg,Cape Comorin off; Ras al Hadd off; Hormuz E; Hormuz TSS N; Hormuz TSS W; Gulf W,1929,5.7,4.5,yes
+Nhava Sheva,Jebel Ali,reference: normal India leg,Ras al Hadd off; Hormuz E; Hormuz TSS N; Hormuz TSS W; Gulf W,1189,3.5,2.8,yes
+Colombo,Salalah,reference,Cape Comorin off,1629,4.8,3.8,no
+Singapore,Colombo,reference: Asia origin to Colombo,Singapore W; One Fathom Bank; Malacca N; Diamond Pt off; Pulau We off; Dondra Hd off; Galle off; Beruwala off,1576,4.7,3.6,no
+P1 Gulf of Oman approach (24.50N 58.50E),H1 holding area (21.50N 61.00E),move to holding area,Ras al Hadd off,227,0.7,0.5,yes
+P2 Arabian Sea (20.00N 62.00E),H1 holding area (21.50N 61.00E),move to holding area,direct,106,0.3,0.2,no
+H1 holding area (21.50N 61.00E),Jebel Ali,from holding: through the Strait of Hormuz,Ras al Hadd off; Hormuz E; Hormuz TSS N; Hormuz TSS W; Gulf W,521,1.5,1.2,yes
+H1 holding area (21.50N 61.00E),Khor Fakkan,from holding: outside the strait,Ras al Hadd off,346,1.0,0.8,yes
+H1 holding area (21.50N 61.00E),Fujairah,from holding: outside the strait,Ras al Hadd off,339,1.0,0.8,yes
+H1 holding area (21.50N 61.00E),Sohar,from holding: outside the strait,Ras al Hadd off; Muscat off,309,0.9,0.7,yes
+H1 holding area (21.50N 61.00E),Duqm,from holding: outside the strait,Masirah SE off,217,0.6,0.5,no
+H1 holding area (21.50N 61.00E),Salalah,from holding: outside the strait,Masirah SE off; Ras Madrakah off; Hallaniyat S off; Mirbat off,502,1.5,1.2,no
+H1 holding area (21.50N 61.00E),Mundra,from holding: turn back east,direct,490,1.5,1.1,no
+H1 holding area (21.50N 61.00E),Nhava Sheva,from holding: turn back east,direct,689,2.1,1.6,no
+H1 holding area (21.50N 61.00E),Colombo,from holding: turn back east,Cape Comorin off,1411,4.2,3.3,no

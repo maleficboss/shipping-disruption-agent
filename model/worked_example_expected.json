@@ -1,0 +1,662 @@
+{
+ "model_version": "1.0.1 (12 Dec 2026)",
+ "decision_time": "2026-03-01T23:59:00Z",
+ "derived": {
+  "teu": 4840,
+  "boxes": 3240,
+  "cargo_value": 193600000,
+  "carry_per_day": 79562,
+  "hold_per_day": 151438,
+  "surcharge_transfer": 8280000,
+  "burn": 45.5,
+  "plan_nm": 627,
+  "plan_sail_days": 1.87,
+  "plan_fuel_t": 84.9,
+  "war_block_low": 100000,
+  "war_block_high": 350000
+ },
+ "options": [
+  {
+   "label": "Continue to Jebel Ali",
+   "risk": "Critical",
+   "recommendable": false,
+   "blocked_by": [
+    "Critical risk",
+    "fuel below reserve and no refuel stop in reach"
+   ],
+   "nm": 627,
+   "extra_ship_days": 56.63,
+   "cargo_delay_days": 0,
+   "fuel_need_t": 670.9,
+   "fuel_margin_t": -207.9,
+   "fuel_ok": false,
+   "refuel": null,
+   "carrier_low": 4970649,
+   "carrier_high": 7220649,
+   "cargo": 0,
+   "total_low": 4970649,
+   "total_high": 7220649,
+   "lines": {
+    "ship_time": 3770234,
+    "fuel": 300415
+   },
+   "war_risk_low": 900000,
+   "war_risk_high": 3150000
+  },
+  {
+   "label": "Hold position until the strait reopens",
+   "risk": "Medium",
+   "recommendable": true,
+   "blocked_by": [],
+   "nm": 627,
+   "extra_ship_days": 60,
+   "cargo_delay_days": 60,
+   "fuel_need_t": 705.6,
+   "fuel_margin_t": -242.6,
+   "fuel_ok": false,
+   "refuel": "Duqm",
+   "carrier_low": 4446344,
+   "carrier_high": 4696344,
+   "cargo": 4773699,
+   "total_low": 9220043,
+   "total_high": 9470043,
+   "lines": {
+    "ship_time": 3994320,
+    "fuel": 352024,
+    "inventory": 4773699
+   },
+   "war_risk_low": 100000,
+   "war_risk_high": 350000
+  },
+  {
+   "label": "Divert to Khor Fakkan",
+   "risk": "High",
+   "recommendable": false,
+   "blocked_by": [
+    "High risk without CSO sign-off",
+    "Reefer plugs for 200: not confirmed"
+   ],
+   "nm": 452,
+   "extra_ship_days": -0.52,
+   "cargo_delay_days": 5.24,
+   "fuel_need_t": 63.9,
+   "fuel_margin_t": 399.1,
+   "fuel_ok": true,
+   "refuel": null,
+   "carrier_low": 53123,
+   "carrier_high": 303123,
+   "cargo": 1881579,
+   "total_low": 1934702,
+   "total_high": 2184702,
+   "lines": {
+    "ship_time": -34673,
+    "fuel": -12204,
+    "trucking": 1297356,
+    "storage": 113068,
+    "reefer_power": 54000,
+    "inventory": 417155
+   },
+   "war_risk_low": 100000,
+   "war_risk_high": 350000
+  },
+  {
+   "label": "Divert to Fujairah",
+   "risk": "High",
+   "recommendable": false,
+   "blocked_by": [
+    "High risk without CSO sign-off",
+    "Draught 14.0 m: 13.0 m arrival limit",
+    "Reefer plugs for 200: not confirmed"
+   ],
+   "nm": 445,
+   "extra_ship_days": -0.54,
+   "cargo_delay_days": 5.21,
+   "fuel_need_t": 63,
+   "fuel_margin_t": 400,
+   "fuel_ok": true,
+   "refuel": null,
+   "carrier_low": 51248,
+   "carrier_high": 301248,
+   "cargo": 1855912,
+   "total_low": 1907160,
+   "total_high": 2157160,
+   "lines": {
+    "ship_time": -36060,
+    "fuel": -12693,
+    "trucking": 1274174,
+    "storage": 113068,
+    "reefer_power": 54000,
+    "inventory": 414670
+   },
+   "war_risk_low": 100000,
+   "war_risk_high": 350000
+  },
+  {
+   "label": "Divert to Sohar",
+   "risk": "High",
+   "recommendable": false,
+   "blocked_by": [
+    "High risk without CSO sign-off",
+    "Reefer plugs for 200: not confirmed"
+   ],
+   "nm": 415,
+   "extra_ship_days": -0.63,
+   "cargo_delay_days": 5.72,
+   "fuel_need_t": 58.9,
+   "fuel_margin_t": 404.1,
+   "fuel_ok": true,
+   "refuel": null,
+   "carrier_low": 43211,
+   "carrier_high": 293211,
+   "cargo": 2428671,
+   "total_low": 2471882,
+   "total_high": 2721882,
+   "lines": {
+    "ship_time": -42004,
+    "fuel": -14785,
+    "trucking": 1806809,
+    "storage": 113068,
+    "reefer_power": 54000,
+    "inventory": 454794
+   },
+   "war_risk_low": 100000,
+   "war_risk_high": 350000
+  },
+  {
+   "label": "Divert to Duqm",
+   "risk": "Medium",
+   "recommendable": false,
+   "blocked_by": [
+    "Reefer plugs for 200: not confirmed"
+   ],
+   "nm": 242,
+   "extra_ship_days": -1.15,
+   "cargo_delay_days": 6.46,
+   "fuel_need_t": 35.5,
+   "fuel_margin_t": 427.5,
+   "fuel_ok": true,
+   "refuel": null,
+   "carrier_low": -103130,
+   "carrier_high": -103130,
+   "cargo": 5298802,
+   "total_low": 5195672,
+   "total_high": 5195672,
+   "lines": {
+    "ship_time": -76280,
+    "fuel": -26850,
+    "trucking": 4617578,
+    "storage": 113068,
+    "reefer_power": 54000,
+    "inventory": 514157
+   },
+   "war_risk_low": 0,
+   "war_risk_high": 0
+  },
+  {
+   "label": "Divert to Salalah",
+   "risk": "Medium",
+   "recommendable": true,
+   "blocked_by": [],
+   "nm": 499,
+   "extra_ship_days": -0.38,
+   "cargo_delay_days": 7.87,
+   "fuel_need_t": 70.3,
+   "fuel_margin_t": 392.7,
+   "fuel_ok": true,
+   "refuel": null,
+   "carrier_low": -34287,
+   "carrier_high": -34287,
+   "cargo": 6848218,
+   "total_low": 6813931,
+   "total_high": 6813931,
+   "lines": {
+    "ship_time": -25361,
+    "fuel": -8927,
+    "trucking": 6054837,
+    "storage": 113068,
+    "reefer_power": 54000,
+    "inventory": 626313
+   },
+   "war_risk_low": 0,
+   "war_risk_high": 0
+  },
+  {
+   "label": "Reroute: Red Sea landbridge via Jeddah",
+   "risk": "High",
+   "recommendable": false,
+   "blocked_by": [
+    "High risk without CSO sign-off",
+    "Reefer plugs for 200: not confirmed"
+   ],
+   "nm": 1839,
+   "extra_ship_days": 3.61,
+   "cargo_delay_days": 14.34,
+   "fuel_need_t": 251.7,
+   "fuel_margin_t": 211.3,
+   "fuel_ok": true,
+   "refuel": null,
+   "carrier_low": 424659,
+   "carrier_high": 674659,
+   "cargo": 12097018,
+   "total_low": 12521677,
+   "total_high": 12771677,
+   "lines": {
+    "ship_time": 240135,
+    "fuel": 84524,
+    "trucking": 10789136,
+    "storage": 113068,
+    "reefer_power": 54000,
+    "inventory": 1140814
+   },
+   "war_risk_low": 100000,
+   "war_risk_high": 350000
+  },
+  {
+   "label": "Turn back to Mundra",
+   "risk": "Low",
+   "recommendable": false,
+   "blocked_by": [
+    "Reefer plugs for 200: not confirmed"
+   ],
+   "nm": 461,
+   "extra_ship_days": -0.49,
+   "cargo_delay_days": 61.01,
+   "fuel_need_t": 65.1,
+   "fuel_margin_t": 397.9,
+   "fuel_ok": true,
+   "refuel": null,
+   "carrier_low": -44467,
+   "carrier_high": -44467,
+   "cargo": 9451884,
+   "total_low": 9407417,
+   "total_high": 9407417,
+   "lines": {
+    "ship_time": -32890,
+    "fuel": -11577,
+    "handling": 777600,
+    "storage": 1297797,
+    "reefer_power": 586280,
+    "relay": 1936000,
+    "inventory": 4854207
+   },
+   "war_risk_low": 0,
+   "war_risk_high": 0
+  },
+  {
+   "label": "Turn back to Nhava Sheva",
+   "risk": "Low",
+   "recommendable": false,
+   "blocked_by": [
+    "Reefer plugs for 200: not confirmed"
+   ],
+   "nm": 622,
+   "extra_ship_days": -0.01,
+   "cargo_delay_days": 61.67,
+   "fuel_need_t": 86.9,
+   "fuel_margin_t": 376.1,
+   "fuel_ok": true,
+   "refuel": null,
+   "carrier_low": -1339,
+   "carrier_high": -1339,
+   "cargo": 9488064,
+   "total_low": 9486725,
+   "total_high": 9486725,
+   "lines": {
+    "ship_time": -991,
+    "fuel": -349,
+    "handling": 777600,
+    "storage": 1286201,
+    "reefer_power": 581488,
+    "relay": 1936000,
+    "inventory": 4906775
+   },
+   "war_risk_low": 0,
+   "war_risk_high": 0
+  },
+  {
+   "label": "Turn back to Colombo",
+   "risk": "Low",
+   "recommendable": false,
+   "blocked_by": [
+    "Reefer plugs for 200: not confirmed"
+   ],
+   "nm": 1311,
+   "extra_ship_days": 2.04,
+   "cargo_delay_days": 63.88,
+   "fuel_need_t": 180.2,
+   "fuel_margin_t": 282.8,
+   "fuel_ok": true,
+   "refuel": null,
+   "carrier_low": 183223,
+   "carrier_high": 183223,
+   "cargo": 9593159,
+   "total_low": 9776382,
+   "total_high": 9776382,
+   "lines": {
+    "ship_time": 135522,
+    "fuel": 47702,
+    "handling": 777600,
+    "storage": 1236577,
+    "reefer_power": 560982,
+    "relay": 1936000,
+    "inventory": 5082000
+   },
+   "war_risk_low": 0,
+   "war_risk_high": 0
+  }
+ ],
+ "pick": "Divert to Salalah",
+ "steps": [
+  {
+   "step": 1,
+   "option": "hold",
+   "text": "Hold position at P2, outside listed waters, for up to 48 h while Salalah confirms berth, reefer plugs and cargo acceptance",
+   "cost_usd": 302876
+  },
+  {
+   "step": 2,
+   "option": "divert",
+   "text": "Divert to Salalah unless a grade A source reports the strait reopened",
+   "cost_usd": 6813931
+  }
+ ],
+ "plan_fuel": {
+  "need_t": 90.9,
+  "margin_t": 372.1,
+  "hold_hours": 48,
+  "limited_by_fuel": false,
+  "refuel": null
+ },
+ "plan_total_usd": 7116807,
+ "breakeven_days": 45,
+ "cheaper_blocked": [
+  {
+   "label": "Divert to Khor Fakkan",
+   "saves_usd": 4629229,
+   "blocked_by": [
+    "High risk without CSO sign-off",
+    "Reefer plugs for 200: not confirmed"
+   ]
+  },
+  {
+   "label": "Divert to Fujairah",
+   "saves_usd": 4656771,
+   "blocked_by": [
+    "High risk without CSO sign-off",
+    "Draught 14.0 m: 13.0 m arrival limit",
+    "Reefer plugs for 200: not confirmed"
+   ]
+  },
+  {
+   "label": "Divert to Sohar",
+   "saves_usd": 4092049,
+   "blocked_by": [
+    "High risk without CSO sign-off",
+    "Reefer plugs for 200: not confirmed"
+   ]
+  },
+  {
+   "label": "Divert to Duqm",
+   "saves_usd": 1618259,
+   "blocked_by": [
+    "Reefer plugs for 200: not confirmed"
+   ]
+  }
+ ],
+ "timeline": {
+  "card_issued": "2026-03-01 23:59 UTC",
+  "backup_approver_after": "2026-03-02 01:59 UTC",
+  "decision_deadline": "2026-03-02 05:59 UTC",
+  "hold_until": "2026-03-03 23:59 UTC",
+  "eta_pick": "2026-03-05 11:38 UTC",
+  "original_eta_jebel_ali": "2026-03-03 20:46 UTC"
+ },
+ "ranking_all": [
+  "Divert to Fujairah 2.16M (blocked)",
+  "Divert to Khor Fakkan 2.18M (blocked)",
+  "Divert to Sohar 2.72M (blocked)",
+  "Divert to Duqm 5.20M (blocked)",
+  "Divert to Salalah 6.81M",
+  "Continue to Jebel Ali 7.22M (blocked)",
+  "Turn back to Mundra 9.41M (blocked)",
+  "Hold position until the strait reopens 9.47M",
+  "Turn back to Nhava Sheva 9.49M (blocked)",
+  "Turn back to Colombo 9.78M (blocked)",
+  "Reroute: Red Sea landbridge via Jeddah 12.77M (blocked)"
+ ],
+ "sensitivity": {
+  "base_pick": "Divert to Salalah",
+  "base_ranking": [
+   "Divert to Fujairah 2.16M (blocked)",
+   "Divert to Khor Fakkan 2.18M (blocked)",
+   "Divert to Sohar 2.72M (blocked)",
+   "Divert to Duqm 5.20M (blocked)",
+   "Divert to Salalah 6.81M",
+   "Continue to Jebel Ali 7.22M (blocked)",
+   "Turn back to Mundra 9.41M (blocked)",
+   "Hold position until the strait reopens 9.47M",
+   "Turn back to Nhava Sheva 9.49M (blocked)",
+   "Turn back to Colombo 9.78M (blocked)",
+   "Reroute: Red Sea landbridge via Jeddah 12.77M (blocked)"
+  ],
+  "all_inputs": [
+   {
+    "name": "closure_days",
+    "keys": [
+     "closure_days"
+    ],
+    "max_delta_usd": 1817258
+   },
+   {
+    "name": "trucking_rates",
+    "keys": [
+     "truck_20_per_km",
+     "truck_40_per_km",
+     "truck_fixed_per_box"
+    ],
+    "max_delta_usd": 1146168
+   },
+   {
+    "name": "road_circuity",
+    "keys": [
+     "road_circuity"
+    ],
+    "max_delta_usd": 1086409
+   },
+   {
+    "name": "cargo_value",
+    "keys": [
+     "value_per_teu",
+     "value_per_reefer"
+    ],
+    "max_delta_usd": 954740
+   },
+   {
+    "name": "hire_per_day",
+    "keys": [
+     "hire_per_day"
+    ],
+    "max_delta_usd": 798864
+   },
+   {
+    "name": "clearance_per_day",
+    "keys": [
+     "clearance_per_day"
+    ],
+    "max_delta_usd": 202112
+   },
+   {
+    "name": "fuel_price",
+    "keys": [
+     "fuel_price"
+    ],
+    "max_delta_usd": 70405
+   },
+   {
+    "name": "war_rates",
+    "keys": [
+     "war_rate_low",
+     "war_rate_high"
+    ],
+    "max_delta_usd": 70000
+   }
+  ],
+  "top3": [
+   {
+    "name": "closure_days",
+    "keys": [
+     "closure_days"
+    ],
+    "max_delta_usd": 1817258,
+    "minus20": {
+     "pick": "Divert to Salalah",
+     "ranking": [
+      "Divert to Fujairah 2.16M (blocked)",
+      "Divert to Khor Fakkan 2.18M (blocked)",
+      "Divert to Sohar 2.72M (blocked)",
+      "Divert to Duqm 5.20M (blocked)",
+      "Continue to Jebel Ali 5.66M (blocked)",
+      "Divert to Salalah 6.81M",
+      "Hold position until the strait reopens 7.65M",
+      "Turn back to Mundra 8.04M (blocked)",
+      "Turn back to Nhava Sheva 8.12M (blocked)",
+      "Turn back to Colombo 8.41M (blocked)",
+      "Reroute: Red Sea landbridge via Jeddah 12.77M (blocked)"
+     ]
+    },
+    "plus20": {
+     "pick": "Divert to Salalah",
+     "ranking": [
+      "Divert to Fujairah 2.16M (blocked)",
+      "Divert to Khor Fakkan 2.18M (blocked)",
+      "Divert to Sohar 2.72M (blocked)",
+      "Divert to Duqm 5.20M (blocked)",
+      "Divert to Salalah 6.81M",
+      "Continue to Jebel Ali 8.78M (blocked)",
+      "Turn back to Mundra 10.77M (blocked)",
+      "Turn back to Nhava Sheva 10.85M (blocked)",
+      "Turn back to Colombo 11.14M (blocked)",
+      "Hold position until the strait reopens 11.29M",
+      "Reroute: Red Sea landbridge via Jeddah 12.77M (blocked)"
+     ]
+    }
+   },
+   {
+    "name": "trucking_rates",
+    "keys": [
+     "truck_20_per_km",
+     "truck_40_per_km",
+     "truck_fixed_per_box"
+    ],
+    "max_delta_usd": 1146168,
+    "minus20": {
+     "pick": "Divert to Salalah",
+     "ranking": [
+      "Divert to Fujairah 1.90M (blocked)",
+      "Divert to Khor Fakkan 1.93M (blocked)",
+      "Divert to Sohar 2.43M (blocked)",
+      "Divert to Duqm 4.34M (blocked)",
+      "Divert to Salalah 5.67M",
+      "Continue to Jebel Ali 7.22M (blocked)",
+      "Turn back to Mundra 9.41M (blocked)",
+      "Hold position until the strait reopens 9.47M",
+      "Turn back to Nhava Sheva 9.49M (blocked)",
+      "Turn back to Colombo 9.78M (blocked)",
+      "Reroute: Red Sea landbridge via Jeddah 10.74M (blocked)"
+     ]
+    },
+    "plus20": {
+     "pick": "Divert to Salalah",
+     "ranking": [
+      "Divert to Fujairah 2.41M (blocked)",
+      "Divert to Khor Fakkan 2.44M (blocked)",
+      "Divert to Sohar 3.02M (blocked)",
+      "Divert to Duqm 6.05M (blocked)",
+      "Continue to Jebel Ali 7.22M (blocked)",
+      "Divert to Salalah 7.96M",
+      "Turn back to Mundra 9.41M (blocked)",
+      "Hold position until the strait reopens 9.47M",
+      "Turn back to Nhava Sheva 9.49M (blocked)",
+      "Turn back to Colombo 9.78M (blocked)",
+      "Reroute: Red Sea landbridge via Jeddah 14.80M (blocked)"
+     ]
+    }
+   },
+   {
+    "name": "road_circuity",
+    "keys": [
+     "road_circuity"
+    ],
+    "max_delta_usd": 1086409,
+    "minus20": {
+     "pick": "Divert to Salalah",
+     "ranking": [
+      "Divert to Fujairah 1.99M (blocked)",
+      "Divert to Khor Fakkan 2.02M (blocked)",
+      "Divert to Sohar 2.52M (blocked)",
+      "Divert to Duqm 4.41M (blocked)",
+      "Divert to Salalah 5.73M",
+      "Continue to Jebel Ali 7.22M (blocked)",
+      "Turn back to Mundra 9.41M (blocked)",
+      "Hold position until the strait reopens 9.47M",
+      "Turn back to Nhava Sheva 9.49M (blocked)",
+      "Turn back to Colombo 9.78M (blocked)",
+      "Reroute: Red Sea landbridge via Jeddah 10.77M (blocked)"
+     ]
+    },
+    "plus20": {
+     "pick": "Divert to Salalah",
+     "ranking": [
+      "Divert to Fujairah 2.32M (blocked)",
+      "Divert to Khor Fakkan 2.35M (blocked)",
+      "Divert to Sohar 2.93M (blocked)",
+      "Divert to Duqm 5.98M (blocked)",
+      "Continue to Jebel Ali 7.22M (blocked)",
+      "Divert to Salalah 7.90M",
+      "Turn back to Mundra 9.41M (blocked)",
+      "Hold position until the strait reopens 9.47M",
+      "Turn back to Nhava Sheva 9.49M (blocked)",
+      "Turn back to Colombo 9.78M (blocked)",
+      "Reroute: Red Sea landbridge via Jeddah 14.77M (blocked)"
+     ]
+    }
+   }
+  ]
+ },
+ "replay_score": {
+  "scored_rows": 8,
+  "split": {
+   "continue": 0,
+   "hold": 3,
+   "divert": 4,
+   "reroute": 0,
+   "turn_back": 1
+  },
+  "per_step": [
+   {
+    "step": 1,
+    "option": "hold",
+    "match": true,
+    "matched_rows": [
+     "AK09",
+     "AK13",
+     "AK18"
+    ],
+    "share": "3 of 8"
+   },
+   {
+    "step": 2,
+    "option": "divert",
+    "match": true,
+    "matched_rows": [
+     "AK11",
+     "AK12",
+     "AK14",
+     "AK17"
+    ],
+    "share": "4 of 8"
+   }
+  ],
+  "steps_matched": 2
+ }
+}

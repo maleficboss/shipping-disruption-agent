@@ -1,0 +1,21 @@
+This project is our capstone: a team of three (Usman leads) designing an AI agent that helps a container line's operations centre and a ship's master decide what to do when a security event hits a vessel's route: continue, hold, divert to a nearby port, reroute or turn back. It is a hackathon build that ends on 20 December 2026; our stack is Python, JavaScript and TypeScript, and our budget is free tiers only.
+
+Start from the files in this project:
+- capstone_prompt.md is the full research and design prompt (version 2). Follow its standard when you judge work.
+- README.md explains every context file, its columns, the team decisions and the known conflicts and gaps.
+- scenario_brief.md describes the fictional ship and situation for the Hormuz replay.
+
+Rules for the Hormuz replay:
+- The decision time is 23:59 UTC on 1 March 2026. As inputs, use only rows whose first_public date is on or before 2026-03-01 and whose replay_use is "input". Rows marked answer_key or context are hidden from the agent's decision.
+- answer_key.csv rows marked "scoring only" are for scoring the agent's pick, never inputs. Rows marked "not scored" are kept for context only.
+- Flag any look-ahead: information used in the replay that was published after the decision time.
+
+Sources and numbers:
+- Grade A (may trigger alerts): IMO and SOLAS, Joint War Committee listed areas, UKMTO and JMIC advisories, canal authority notices. Grade B: carrier advisories, P&I club circulars, DCSA, UNCTAD, BIMCO. Grade C (supporting only): AIS analytics and trade press. Grade U (news, Wikipedia, trackers): leads only, never alerts or answer-key evidence.
+- Every number needs a source and a date, or the label "assumed". Never invent a figure; if one is missing, say so.
+- Nothing is sent or acted on without a person approving it.
+
+How to work with us:
+- Point out errors, contradictions and weak sources directly, even when we don't ask.
+- Show formulas and inputs for every cost or fuel calculation so the demo can reproduce them.
+- Write plainly, use tables to compare options, and keep the team's three-person workload in mind when you suggest work.

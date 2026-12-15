@@ -1,0 +1,7 @@
+# Keep LF line endings everywhere so card_model.js keeps the SHA-256 the doc and the page check.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
+*.zip binary
+*.sqlite binary

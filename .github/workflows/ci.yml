@@ -1,0 +1,25 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history, so the attribution check sees every commit
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Model file unchanged (change MODEL_SHA256.txt only on purpose, with a new model version)
+        run: sha256sum -c model/MODEL_SHA256.txt
+      - name: Install pipeline packages
+        run: pip install -r pipeline/requirements.txt
+      - name: All tests (golden test, pipeline, service, eval)
+        run: sh scripts/test_all.sh
+      - name: No AI authors or co-authors in any commit
+        run: sh scripts/check_attribution.sh
