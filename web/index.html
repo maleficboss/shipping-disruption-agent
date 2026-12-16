@@ -99,6 +99,7 @@ tr.pickrow td{background:color-mix(in srgb,var(--mag) 10%,transparent)}
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
 button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:8px;border:1.5px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
 button:hover{border-color:var(--mag)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--line)}
 button.on{background:var(--ink);color:var(--bg)}
 button.primary{background:var(--mag);border-color:var(--mag);color:#fff}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
@@ -245,7 +246,8 @@ break_even    = pick total / (hire + burn_hold × price + carrying per day)</pre
   <div class="wrap">
     <h2>Messages awaiting approval</h2>
     <p>The agent drafts; people send. Nothing leaves this page: it has no outbound channel, so an approved message is only logged.</p>
-    <div class="acts" style="margin-bottom:16px"><label for="role" style="font-weight:700">Acting as</label><select id="role" style="width:auto"><option>Duty ops manager</option><option>Head of network ops</option><option>CSO</option><option>Master</option><option>Commercial or legal</option></select></div>
+    <div class="acts" style="margin-bottom:16px"><label for="who" style="font-weight:700">Your name</label><input id="who" autocomplete="name" style="width:200px"><label for="role" style="font-weight:700">Acting as</label><select id="role" style="width:auto"></select><span id="logBadge"></span></div>
+    <div class="alertbox" id="whatIf" hidden></div>
     <div class="msgs" id="msgs"></div>
     <h3 style="margin-top:28px">Approval log</h3>
     <div class="scroll"><table class="stack" id="log"></table></div>
@@ -291,7 +293,7 @@ import * as M from "../model/card_model.js";
 import { computeCardSafe } from "../model/card_guard.js";
 import { goldenSummary } from "../model/golden_summary.js";
 import { fallbackNote, labelOf, links, loadData } from "./data.js";
-import { cardIdOf, decide, drafts, fmt, msgStatus, needsText, neg, newState, t1, usd } from "./drafts.js";
+import { canonical, cardIdOf, clockText, drafts, fmt, MODEL_SPEEDS, msgStatus, needsText, neg, refusal, ROLES, stateFrom, t1, usd } from "./drafts.js";
 {
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -308,9 +310,6 @@ let state = clone(M.DEFAULTS);
 const undo = [];
 let golden = "checking";
 let shaOk = "checking";
-let cardVersion = null;
-let msgState = {};
-const log = [];
 let data = null; // the files in data/out/, once they have been looked for (see data.js)
 
 // ---------- inputs ----------
@@ -449,33 +448,78 @@ let lastCard = null;
 const ro = new ResizeObserver(() => { if (lastCard && lastCard.options.length) drawMap(lastCard); });
 ro.observe($("#map"));
 
-// ---------- messages ----------
-function stamp() { const d = new Date(); return d.toISOString().slice(0, 10) + " " + d.toISOString().slice(11, 19) + " UTC"; }
-function renderMsgs(card) {
-  const list = drafts(card, state);
-  for (const m of list) msgState[m.key] ||= newState();
-  $("#msgs").innerHTML = list.map((m) => { const st = msgState[m.key]; const [cls, txt] = msgStatus(m, st);
-    return `<article class="msg ${cls}" data-key="${m.key}"><header><h3>${esc(m.title)}</h3><span class="note">To ${esc(m.to)}</span></header>
-      <div class="note">Channel: ${esc(m.channel)} · Approver: ${esc(needsText(m))} · Backup: ${esc(m.backup)} · Deadline: ${esc(card.timeline.decision_deadline)}</div>
-      <textarea aria-label="Draft to ${esc(m.to)}" ${st.editing ? "" : "readonly"} id="tx-${m.key}">${esc(st.text ?? m.body)}</textarea>${m.short ? shortForm(m, st) : ""}
-      <div class="acts"><button class="primary" data-a="approve">Approve</button><button data-a="edit">${st.editing ? "Save edit" : "Edit"}</button><button data-a="reject">Reject</button><span class="note" aria-live="polite">${esc(txt)}</span></div></article>`; }).join("");
-  renderLog();
+// ---------- approvals: the local service if it is running, otherwise a log kept in this browser only ----------
+const localRows = []; // the demo log, in the same shape as the service's rows
+let version = 1; // demo mode counts its own card versions; the service's version comes with its card
+let svc = null; // { card, rows, verify, clock } once the service has answered
+let editing = {}; // message key: the text being typed
+
+async function api(path, body) {
+  let r, j;
+  try {
+    r = await fetch(`../api/${path}`, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { cache: "no-store" });
+    j = await r.json();
+  } catch { throw new Error("The approval service didn't answer, so nothing was recorded. Is service/server.py still running?"); }
+  if (!r.ok) throw new Error(j.refused || j.error);
+  return j;
 }
+async function loadService() {
+  const [card, rows, verify, clock] = await Promise.all(["card/latest", "log", "log/verify", "clock"].map((x) => api(x)));
+  svc = { card, rows, verify, clock: clock.replay_time };
+}
+const issued = () => !svc || svc.card.card_id === lastCard.id; // with the service running, only its card can be approved
+const cardRows = () => (svc ? svc.rows : localRows).filter((r) => r.card_id === lastCard.id && r.card_version === (svc ? svc.card.version : version));
+const stateOf = (m) => stateFrom(cardRows().filter((r) => r.message_id === m.key));
+const localRow = (r) => localRows.push({ utc_time: new Date().toISOString(), replay_time: M.DECISION_TIME, card_id: lastCard.id, card_version: version, message_id: null, ...r });
+const hex = (buffer) => [...new Uint8Array(buffer)].map((x) => x.toString(16).padStart(2, "0")).join("");
+const changedInputs = () => Object.fromEntries(Object.entries(state).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(M.DEFAULTS[k])));
+
+async function record(m, a) {
+  if (!svc) { localRow({ ...a, message_id: m.key }); return; }
+  const input_hash = hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(canonical(state))));
+  await api("decision", { ...a, card_id: lastCard.id, card_version: svc.card.version, model_version: lastCard.model_version, input_hash, inputs: changedInputs(), message_id: m.key, channel: m.channel });
+  await loadService();
+}
+
+// ---------- messages ----------
 const shortForm = (m, st) => (st.text === null
   ? `<details class="short"><summary>Short version for Inmarsat-C, used if VSAT is down (${m.short.length} characters)</summary><pre>${esc(m.short)}</pre></details>`
   : `<p class="note">The instruction was edited, so the short Inmarsat-C version no longer matches it and is not used.</p>`);
-function renderLog() {
-  $("#log").innerHTML = `<thead><tr><th>Logged (UTC, your clock)</th><th>Card</th><th>Message</th><th>Action</th><th>By</th></tr></thead><tbody>${log.length ? log.slice().reverse().map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join("") : `<tr><td colspan="5">No actions yet. The card opened at ${esc(lastCard ? lastCard.timeline.card_issued : "")} with every message awaiting approval.</td></tr>`}</tbody>`;
+function renderMsgs(card) {
+  const off = issued() ? "" : "disabled";
+  show("#whatIf", off && `<p><b>This is a what-if card, so nobody can approve it.</b> The card issued for approval is ${esc(svc.card.card_id)}, version ${esc(svc.card.version)}.</p><button id="showIssued">Show the issued card</button>`);
+  $("#msgs").innerHTML = card.options.length ? drafts(card, state).map((m) => { const st = stateOf(m); const [cls, txt] = msgStatus(m, st); const typing = m.key in editing;
+    return `<article class="msg ${cls}" data-key="${m.key}"><header><h3>${esc(m.title)}</h3><span class="note">To ${esc(m.to)}</span></header>
+      <div class="note">Channel: ${esc(m.channel)} · Approver: ${esc(needsText(m))} · Backup: ${esc(m.backup)} · Deadline: ${esc(m.deadline)}</div>
+      <textarea aria-label="Draft to ${esc(m.to)}" ${typing ? "" : "readonly"}>${esc(typing ? editing[m.key] : st.text ?? m.body)}</textarea>${m.short ? shortForm(m, st) : ""}
+      <div class="acts"><button class="primary" data-a="approve" ${off}>Approve</button><button data-a="edit" ${off}>${typing ? "Save edit" : "Edit"}</button><button data-a="reject" ${off}>Reject</button><span class="note" id="say-${m.key}" aria-live="polite">${esc(txt)}</span></div></article>`; }).join("")
+    : "<p>No messages are drafted, because there is no plan to send.</p>";
+  renderLog();
 }
-$("#msgs").addEventListener("click", (e) => {
+const MESSAGES = { master: "Voyage instruction", port: "Berth and cargo request", ja: "Jebel Ali notice", cargo: "Cargo notice", ins: "Insurer notice", ukmto: "UKMTO position report" };
+const ACTIONS = { approve: "approved", edit: "edited (approvals reset)", reject: "rejected", superseded: "card superseded; approvals lapse" };
+function renderLog() {
+  const v = svc && svc.verify;
+  $("#logBadge").innerHTML = !svc ? `<span class="chip warn">Demo mode: the log is kept in this browser only</span>`
+    : v.ok ? `<span class="chip good">Log chain verified (${v.rows} row${v.rows === 1 ? "" : "s"})</span>` : `<span class="chip bad">Log chain broken at row ${esc(v.broken_at)}: a stored row was changed or removed</span>`;
+  const rows = (svc ? svc.rows : localRows).slice().reverse();
+  $("#log").innerHTML = `<thead><tr><th>Logged (UTC)</th><th>Replay clock</th><th>Card</th><th>Message</th><th>Action</th><th>By</th></tr></thead><tbody>${rows.length ? rows.map((r) =>
+    `<tr>${[r.utc_time.slice(0, 19).replace("T", " "), clockText(r.replay_time), `${r.card_id}, version ${r.card_version}`, MESSAGES[r.message_id] || "All messages", ACTIONS[r.decision] || r.decision, `${r.approver} (${r.role})`].map((x) => `<td>${esc(x)}</td>`).join("")}</tr>`).join("")
+    : `<tr><td colspan="6">No actions yet. Every message is awaiting approval.</td></tr>`}</tbody>`;
+}
+$("#whatIf").addEventListener("click", (e) => { if (e.target.id === "showIssued") setState({ ...clone(M.DEFAULTS), ...svc.card.inputs }); });
+$("#msgs").addEventListener("input", (e) => { const art = e.target.closest(".msg"); if (art && art.dataset.key in editing) editing[art.dataset.key] = e.target.value; });
+$("#msgs").addEventListener("click", async (e) => {
   const b = e.target.closest("button"); if (!b) return;
-  const art = b.closest(".msg"); const key = art.dataset.key; const st = msgState[key];
-  const m = drafts(lastCard, state).find((x) => x.key === key); const role = $("#role").value; const action = b.dataset.a;
-  if (action === "edit" && !st.editing) { st.editing = true; renderMsgs(lastCard); return; }
-  const r = decide(m, st, role, action, action === "edit" ? $("#tx-" + key).value : null);
-  if (r.refused) { art.querySelector(".acts .note").textContent = r.refused; return; }
-  msgState[key] = { ...r.st, editing: false };
-  log.push([stamp(), lastCard.id, m.title, { approve: "approved", edit: "edited (approvals reset)", reject: "rejected" }[action], role]);
+  const key = b.closest(".msg").dataset.key, decision = b.dataset.a, say = (text) => { $("#say-" + key).textContent = text; };
+  const m = drafts(lastCard, state).find((x) => x.key === key), st = stateOf(m), draft_text = st.text ?? m.body;
+  if (decision === "edit" && !(key in editing)) { editing[key] = draft_text; renderMsgs(lastCard); return; }
+  if (decision === "approve" && key in editing) { say("Save your edit first, then approve the new text."); return; }
+  const a = { approver: $("#who").value, role: $("#role").value, decision, draft_text, edit_text: decision === "edit" ? editing[key] : null };
+  const no = refusal(m, st, a, clockText(svc ? svc.clock : M.DECISION_TIME));
+  if (no) { say(no); return; }
+  try { await record(m, a); } catch (err) { say(err.message); return; }
+  delete editing[key];
   renderMsgs(lastCard);
 });
 
@@ -531,7 +575,6 @@ function renderSources() {
     : `<thead><tr><th>Grade</th><th>Who</th><th>What it can do</th></tr></thead><tbody>${[["A", "JWC, UKMTO, JMIC, IMO and SOLAS, canal authorities", "Raise an alert, with a second source from a different publisher"], ["B", "Carriers, terminals, P&I clubs, DCSA, BIMCO, UNCTAD", "Confirm an alert; alone it makes a watch item"], ["C", "Trade press, price agencies, ship-tracking analysis", "Support only, labelled unconfirmed"], ["U", "News, blogs, Wikipedia, trackers", "A lead for a person to check"]].map(([g, who, what]) => `<tr><td>${badge(g)}</td><td>${esc(who)}</td><td>${esc(what)}</td></tr>`).join("")}</tbody>`;
 }
 const ship = () => (data && data.fleet ? data.fleet.ships[0] : null);
-const MODEL_SPEEDS = [14, 18]; // the only speeds the model has a fuel burn for
 // The last ship report sets position, speed and fuel, unless someone has already changed an input.
 function applyShipReport() {
   const s = ship();
@@ -555,19 +598,18 @@ function renderEscalation(card) {
   $("#rec").className = "rec none";
   $("#rec").innerHTML = `<h2>No options: people must decide</h2><p><b>${esc(card.steps[0].text)}.</b></p><p>The card gives no cost, fuel figure or message for this ship, and nothing is sent. To see the card for a position the model knows, pick one under <a href="#inputs">Inputs</a>.</p>`;
   $("#timeline").innerHTML = [["Card issued", tl.card_issued], ["Backup approver from", tl.backup_approver_after], ["Decision deadline", tl.decision_deadline]].map(([x, y]) => `<div>${esc(x)}<b>${esc(y)}</b></div>`).join("");
-  $("#msgs").innerHTML = "<p>No messages are drafted, because there is no plan to send.</p>";
-  renderLog();
+  renderMsgs(card);
 }
 
 // ---------- render ----------
 function render() {
   const card = computeCardSafe(state);
   card.id = cardIdOf(state);
-  if (cardVersion && cardVersion !== card.id) {
-    if (Object.values(msgState).some((s) => s.by.length || s.rejected || s.text)) log.push([stamp(), card.id, "All messages", `card ${cardVersion} superseded; approvals lapse`, "system"]);
-    msgState = {};
+  if (lastCard && lastCard.id !== card.id) { // a changed card is a new version, and no approval carries over
+    if (!svc && cardRows().length) localRow({ approver: "page", role: "system", decision: "superseded" });
+    version += 1;
+    editing = {};
   }
-  cardVersion = card.id;
   lastCard = card;
   syncFields();
   const pick = card.options.find((o) => o.label === card.pick) || null;
@@ -677,6 +719,7 @@ function render() {
 
 // ---------- wire up ----------
 buildFields();
+$("#role").innerHTML = ROLES.map((r) => `<option>${esc(r)}</option>`).join("");
 $("#fields").addEventListener("change", onField);
 $("#presets").innerHTML = PRESETS.map(([n], i) => `<button data-i="${i}">${esc(n)}</button>`).join("");
 $("#presets").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; setState({ ...clone(M.DEFAULTS), ...clone(PRESETS[+b.dataset.i][1]) }); });
@@ -685,12 +728,19 @@ $("#reset").addEventListener("click", () => setState(clone(M.DEFAULTS)));
 $("#copyF").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("#formulas").textContent); $("#copied").textContent = "Copied."; } catch { $("#copied").textContent = "Copy was blocked; select the text instead."; } });
 render();
 
-// The pipeline's files. Until they arrive the page already works on the model's built-in text.
-loadData("../data/out/").then((d) => { data = d; applyShipReport(); render(); });
+// The pipeline's files and the approval service. Until they answer, the page already works on the model's built-in text.
+// The service only ever runs on this computer, so a public page doesn't look for it.
+const findService = ["localhost", "127.0.0.1"].includes(location.hostname) ? api("health").then(loadService).catch(() => {}) : null;
+Promise.all([loadData("../data/out/"), findService]).then(([d]) => {
+  data = d;
+  applyShipReport();
+  if (svc && !undo.length) state = { ...clone(M.DEFAULTS), ...svc.card.inputs };
+  render();
+});
 
 // Checks: the model file's hash and the worked example against the golden file.
 const deq = (a, b) => { if (a === b) return true; if (typeof a !== typeof b || a === null || b === null || typeof a !== "object") return false; if (Array.isArray(a) !== Array.isArray(b)) return false; const ka = Object.keys(a), kb = Object.keys(b); if (ka.length !== kb.length) return false; return ka.every((k) => deq(a[k], b[k])); };
-fetch("../model/card_model.js").then((r) => r.arrayBuffer()).then((b) => crypto.subtle.digest("SHA-256", b)).then((h) => { shaOk = [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, "0")).join("") === MODEL_SHA; render(); }).catch(() => { shaOk = "checking"; });
+fetch("../model/card_model.js").then((r) => r.arrayBuffer()).then((b) => crypto.subtle.digest("SHA-256", b)).then((h) => { shaOk = hex(h) === MODEL_SHA; render(); }).catch(() => { shaOk = "checking"; });
 fetch("../model/worked_example_expected.json").then((r) => r.json()).then((exp) => { golden = deq(JSON.parse(JSON.stringify(goldenSummary())), exp); render(); }).catch(() => { golden = false; render(); });
 }
 </script>

@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { computeCardSafe } from "../model/card_guard.js";
 import { DEFAULTS } from "../model/card_model.js";
-import { cardIdOf, decide, drafts, fmt, msgStatus, newState, SHORT_LIMIT, shortInstruction, t1 } from "./drafts.js";
+import { cardIdOf, drafts, fmt, msgStatus, refusal, SHORT_LIMIT, shortInstruction, stateFrom, t1 } from "./drafts.js";
 
 let passed = 0;
 const test = (name, fn) => { fn(); passed += 1; console.log("ok  " + name); };
@@ -67,29 +67,61 @@ test("the Jebel Ali message is titled a cancellation only when its text cancels 
 
 test("a ship outside the route table gets no messages", () => assert.deepEqual(make({ position: null }).list, []));
 
-test("two keys: one approval does not release the voyage instruction", () => {
-  const m = get({}, "master");
-  let { st } = decide(m, newState(), "Duty ops manager", "approve");
-  assert.match(msgStatus(m, st)[1], /still needs CSO$/);
-  ({ st } = decide(m, st, "CSO", "approve"));
-  assert.equal(msgStatus(m, st)[0], "approved");
+// The approval rules. tell() records an action the way the log does, or throws the reason it was refused.
+const START = "2026-03-01 23:59 UTC", BACKUP = "2026-03-02 01:59 UTC", DEADLINE = "2026-03-02 05:59 UTC";
+const desk = (m) => {
+  const rows = [];
+  const tell = (approver, role, decision, extra = {}, now = START) => {
+    const st = stateFrom(rows), a = { approver, role, decision, draft_text: st.text ?? m.body, ...extra };
+    const no = refusal(m, st, a, now);
+    if (no) throw new Error(no);
+    rows.push(a);
+  };
+  return { tell, state: () => stateFrom(rows), status: () => msgStatus(m, stateFrom(rows)) };
+};
+
+test("two keys: the voyage instruction needs two roles and two different people", () => {
+  const d = desk(get({}, "master"));
+  d.tell("Ada", "Duty ops manager", "approve");
+  assert.match(d.status()[1], /still needs CSO$/);
+  assert.throws(() => d.tell(" ada ", "CSO", "approve"), /must come from a different person/);
+  assert.throws(() => d.tell("Ben", "Duty ops manager", "approve"), /Already approved by Ada/);
+  d.tell("Ben", "CSO", "approve");
+  assert.equal(d.status()[0], "approved");
+});
+
+test("no name, an unknown role or a role that isn't needed is refused", () => {
+  const d = desk(get({}, "master"));
+  for (const name of ["", "  ", undefined, null]) assert.throws(() => d.tell(name, "CSO", "approve"), /needs a named person/);
+  assert.throws(() => d.tell("Ada", "Cook", "approve"), /Unknown role/);
+  assert.throws(() => d.tell("Ada", "Commercial or legal", "approve"), /cannot approve this/);
 });
 
 test("a refused approval changes nothing, so a rejection stays", () => {
-  const m = get({}, "master");
-  const { st } = decide(m, newState(), "CSO", "reject");
-  const r = decide(m, st, "Commercial or legal", "approve");
-  assert.match(r.refused, /^Commercial or legal cannot approve this/);
-  assert.equal(r.st, undefined);
-  assert.deepEqual(msgStatus(m, st), ["rejected", "Rejected by CSO"]);
-  assert.equal(decide(m, st, "CSO", "approve").st.rejected, null); // someone allowed to approve can start again
+  const d = desk(get({}, "master"));
+  d.tell("Ben", "CSO", "reject");
+  assert.throws(() => d.tell("Cy", "Commercial or legal", "approve"));
+  assert.deepEqual(d.status(), ["rejected", "Rejected by Ben (CSO)"]);
+  d.tell("Ada", "Duty ops manager", "approve"); // someone allowed to approve can start again
+  assert.equal(d.state().rejected, null);
 });
 
-test("an edit clears earlier approvals", () => {
-  const m = get({}, "master");
-  const a = decide(m, newState(), "CSO", "approve").st;
-  const e = decide(m, a, "Duty ops manager", "edit", "new text").st;
-  assert.deepEqual(e, { by: [], rejected: null, text: "new text" });
+test("an edit clears earlier approvals, and the old text can no longer be approved", () => {
+  const m = get({}, "master"), d = desk(m);
+  d.tell("Ben", "CSO", "approve");
+  d.tell("Ada", "Duty ops manager", "edit", { edit_text: "new text" });
+  assert.deepEqual(d.state(), { by: [], rejected: null, text: "new text" });
+  assert.throws(() => d.tell("Ben", "CSO", "approve", { draft_text: m.body }), /text has changed/);
+  assert.throws(() => d.tell("Ben", "CSO", "edit", { edit_text: " " }), /can't be empty/);
+});
+
+test("a backup approves only after 2 hours, and nobody approves from the deadline on", () => {
+  for (const [key, role] of [["master", "Head of network ops"], ["port", "Head of network ops"], ["ins", "Duty ops manager"]]) {
+    const d = desk(get({}, key));
+    assert.throws(() => d.tell("Dee", role, "approve"), /can approve from 2026-03-02 01:59 UTC/, key);
+    assert.throws(() => d.tell("Dee", role, "approve", {}, DEADLINE), /deadline/, key);
+    d.tell("Dee", role, "approve", {}, BACKUP);
+  }
 });
 
 console.log(`${passed} checks passed`);
