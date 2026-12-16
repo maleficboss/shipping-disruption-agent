@@ -45,6 +45,7 @@ Grade B is a carrier's own advisory. Grade C is trade press or ship tracking, wh
 
 - **A two-step plan gets two chances to match.** So each step is scored on its own. A plan that only held would score 3 of 8, and one that only diverted 4 of 8.
 - **No scored row names Salalah.** The rows show that carriers diverted, not that they chose this port.
-- **The answer key is a record of what carriers did, not proof that it was right.** A match shows that other carriers made the same kind of choice, not that it was the best one.
+- **The answer key is a record of what carriers did, not proof that it was right.** A match shows that other carriers made the same kind of choice, not that it was the best one. The evidence is thin too: 6 of the 8 rows are grade C (4 from Kpler, 2 from Lloyd's List).
+- **One scored row is open to question.** Under the strict "ships outside the strait" rule, AK09 would not count, leaving 7 rows (hold 2, divert 4, turn back 1), and both steps still match. That row covers COSCO ships in the Gulf.
 
 Rebuild this page with `node eval/evaluate.mjs`.

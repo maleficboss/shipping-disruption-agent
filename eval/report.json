@@ -1,6 +1,6 @@
 {
   "schema": "eval/1",
-  "generated_at": "2026-12-16T17:33:50Z",
+  "generated_at": "2026-12-16T21:39:05Z",
   "card_id": "HMZ-FA7D2F0F",
   "scored_rows": 8,
   "split": {
@@ -39,6 +39,7 @@
   "cautions": [
     "A two-step plan gets two chances to match, so each step is scored on its own",
     "No scored row names Salalah",
-    "The answer key records what carriers did, not proof that it was right"
+    "The answer key records what carriers did, not proof that it was right",
+    "Under the strict \"ships outside the strait\" rule, AK09 would not count, leaving 7 rows (hold 2, divert 4, turn back 1), and both steps still match"
   ]
 }

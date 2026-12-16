@@ -19,7 +19,14 @@ if (published[0] <= DECISION_TIME.slice(0, 10)) stop("a scored row was already p
 
 // 2. The card for the worked example, and the score of each of its steps.
 const card = computeCard();
-const score = scoreReplay(card.steps, scored.map((r) => ({ id: r.action_id, option: r.card_option })));
+const scoreRows = (list) => scoreReplay(card.steps, list.map((r) => ({ id: r.action_id, option: r.card_option })));
+const score = scoreRows(scored);
+
+// The same score under a strict reading of D11's rule, which counts only ships outside the strait.
+// The CSV's scope column says which rows cover ships already in the Gulf.
+const inGulf = scored.filter((r) => /\bin(side)? the Gulf\b/.test(r.scope));
+if (inGulf.length !== 1) stop(`expected one scored row for ships in the Gulf, found ${inGulf.length}, so the strict-rule caution needs rewriting.`);
+const strict = scoreRows(scored.filter((r) => !inGulf.includes(r)));
 
 // The card ID, built as docs/INTERFACES.md section 5 says: the FNV-1a 32-bit hash of the inputs as JSON.
 const fnv1a = (text) => {
@@ -29,7 +36,10 @@ const fnv1a = (text) => {
 };
 const cardId = `HMZ-${fnv1a(JSON.stringify({ ...DEFAULTS }))}`;
 
-// 3. The cautions. The second is checked against the data, so it cannot go out of date unnoticed.
+const words = (option) => option.replace("_", " ");
+const stepsMatching = (s) => (s.steps_matched === 2 && card.steps.length === 2 ? "both steps" : `${s.steps_matched} of ${card.steps.length} steps`);
+
+// 3. The cautions. The second and fourth are worked out from the data, so they cannot go out of date unnoticed.
 const port = card.options.find((o) => o.label === card.pick).dest;
 const naming = scored.filter((r) => Object.values(r).some((v) => v.includes(port))).map((r) => r.action_id);
 if (naming.length) stop(`the caution "No scored row names ${port}" is no longer true (see ${naming.join(", ")}).`);
@@ -37,6 +47,8 @@ const cautions = [
   "A two-step plan gets two chances to match, so each step is scored on its own",
   `No scored row names ${port}`,
   "The answer key records what carriers did, not proof that it was right",
+  `Under the strict "ships outside the strait" rule, ${inGulf.map((r) => r.action_id).join(", ")} would not count, leaving ${strict.scored_rows} rows (${
+    Object.entries(strict.split).filter(([, count]) => count).map(([option, count]) => `${words(option)} ${count}`).join(", ")}), and ${stepsMatching(strict)} still match`,
 ];
 
 // 4. report.json
@@ -54,11 +66,13 @@ const report = {
 // 5. report.md
 const n = score.scored_rows;
 const usd = (x) => `USD ${x.toLocaleString("en-US")}`;
-const words = (option) => option.replace("_", " ");
 const title = (option) => words(option)[0].toUpperCase() + words(option).slice(1);
 const table = (head, body) => [head, head.map(() => "---"), ...body].map((cells) => `| ${cells.join(" | ")} |`).join("\n");
 const stepLine = (s, i) => `${s.step}. ${s.text} (${usd(s.cost_usd)}). ${score.per_step[i].match
   ? `Matches ${score.per_step[i].share} scored rows.` : "Matches no scored row."}`;
+const gradeC = scored.filter((r) => r.source_grade === "C");
+const gradeCSources = [...new Set(gradeC.map((r) => r.source))]
+  .map((source) => [source, gradeC.filter((r) => r.source === source).length]).sort((a, b) => b[1] - a[1]);
 
 const md = `# Replay score: the card against what carriers did
 
@@ -66,7 +80,7 @@ For the worked example, the card recommends a plan costing ${usd(card.plan_total
 
 ${card.steps.map(stepLine).join("\n")}
 
-${score.steps_matched === 2 && card.steps.length === 2 ? "Both steps" : `${score.steps_matched} of ${card.steps.length} steps`} match actions that carriers took.
+${stepsMatching(score).replace(/^b/, "B")} match actions that carriers took.
 
 Card ${cardId}, model ${MODEL_VERSION}, decision time ${DECISION_TIME.slice(0, 10)} ${DECISION_TIME.slice(11, 16)} UTC.
 
@@ -91,7 +105,8 @@ Grade B is a carrier's own advisory. Grade C is trade press or ship tracking, wh
 
 - **A two-step plan gets two chances to match.** So each step is scored on its own. A plan that only held would score ${score.split.hold} of ${n}, and one that only diverted ${score.split.divert} of ${n}.
 - **No scored row names ${port}.** The rows show that carriers diverted, not that they chose this port.
-- **The answer key is a record of what carriers did, not proof that it was right.** A match shows that other carriers made the same kind of choice, not that it was the best one.
+- **The answer key is a record of what carriers did, not proof that it was right.** A match shows that other carriers made the same kind of choice, not that it was the best one. The evidence is thin too: ${gradeC.length} of the ${n} rows are grade C (${gradeCSources.map(([source, count]) => `${count} from ${source}`).join(", ")}).
+- **One scored row is open to question.** ${cautions[3]}. That row covers ${inGulf.map((r) => `${r.carrier} ${r.scope}`).join(" and ")}.
 
 Rebuild this page with \`node eval/evaluate.mjs\`.
 `;
