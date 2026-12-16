@@ -56,6 +56,14 @@ figcaption{font-size:14px;color:var(--muted);margin-top:6px}
 .src li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
 .grade{display:inline-block;min-width:30px;text-align:center;font-weight:800;border-radius:6px;padding:2px 6px;color:var(--bg);background:var(--ink)}
 .grade.B{background:var(--muted)}
+.grade.C{background:var(--brown)}
+.grade.U{background:var(--bg);color:var(--brown);box-shadow:inset 0 0 0 1.5px var(--brown)}
+.tag{display:inline-block;border:1.5px solid var(--brown);color:var(--brown);border-radius:6px;padding:0 7px;font-size:13px;font-weight:700}
+.escalate :is(#options,#ports,#costs,#sensitivity,#score,figure),.escalate nav a:is([href='#options'],[href='#ports'],[href='#costs'],[href='#sensitivity'],[href='#score']){display:none}
+.alertbox{border:2px solid var(--crit);border-radius:10px;padding:14px 18px;margin-bottom:18px;background:var(--bg)}
+.alertbox.quiet{border-color:var(--line)}
+.alertbox p{margin:0 0 .5em}
+.alertbox p:last-child{margin:0}
 .opts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
 @media(max-width:1150px){.opts{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}}
 .opt{background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:6px}
@@ -151,8 +159,11 @@ footer li{margin-bottom:6px}
 <section class="band alt" id="event">
   <div class="wrap">
     <h2 id="evHead"></h2>
+    <div class="alertbox" id="evAlert" hidden></div>
     <p id="evConf"></p>
+    <p class="note" id="evNote" hidden></p>
     <ul class="src" id="evSrc"></ul>
+    <p class="note" id="evWatch" hidden></p>
   </div>
 </section>
 
@@ -172,7 +183,9 @@ footer li{margin-bottom:6px}
     <div class="scroll"><table class="stack" id="cands"></table></div>
     <h3 style="margin-top:28px">Port checks against this ship and cargo</h3>
     <p class="note">Blocking: a draught failure, reefer plugs not confirmed for every reefer, or a full yard. Everything else becomes a task to confirm before approval.</p>
+    <p class="note" id="portNote" hidden></p>
     <div class="scroll"><table class="stack" id="checks"></table></div>
+    <p class="note" id="portDest" hidden></p>
   </div>
 </section>
 
@@ -180,6 +193,7 @@ footer li{margin-bottom:6px}
   <div class="wrap">
     <h2>Change the inputs</h2>
     <p>Every input carries its status: sourced, assumed or switch. Changing one recomputes the whole card with the same card_model.js the doc describes. A changed card is a new card version, so any approvals lapse.</p>
+    <p class="note" id="fleetNote" hidden></p>
     <div class="presets" id="presets"></div>
     <div class="acts" style="margin-bottom:14px"><button id="undo">Undo last change</button><button id="reset">Reset to the worked example</button><span class="note" id="diffNote"></span></div>
     <div class="fs" id="fields"></div>
@@ -247,7 +261,7 @@ break_even    = pick total / (hire + burn_hold × price + carrying per day)</pre
     <div>
       <h3>Each step scored on its own</h3>
       <table id="steps"></table>
-      <p class="note">A two-step plan gets two chances to match, so each step is scored separately. No scored row names Salalah: CMA CGM's contingency ports are Fujairah or Khor Fakkan (inferred) and MSC's "next safe port" is unnamed. Five of the eight rows rest on grade C ship-tracking analysis.</p>
+      <p class="note">A two-step plan gets two chances to match, so each step is scored separately. No scored row names Salalah: CMA CGM's contingency ports are Fujairah or Khor Fakkan (inferred) and MSC's "next safe port" is unnamed. Six of the eight rows are grade C: four from Kpler ship tracking and two from Lloyd's List. Under a strict reading of the rule, AK09 (COSCO ships inside the Gulf) would not count, and both steps would still match.</p>
     </div>
   </div>
 </section>
@@ -261,20 +275,21 @@ break_even    = pick total / (hire + burn_hold × price + carrying per day)</pre
     </div>
     <div>
       <h3>Look-ahead and weak-source flags</h3>
-      <ul>
-        <li>Fujairah VLSFO price of 27 Feb (USD 515/t): the only readable copy is dated 2 Mar. Watch item.</li>
-        <li>Hapag-Lloyd suspension date rests on Arab News (grade U); the carrier's live ticker says 3 Mar.</li>
-        <li>Grade U inputs are leads only: the NYK, MOL and K Line row, the Jebel Ali berth-fire halt, and answer-key context rows AK02 and AK03.</li>
-        <li>Port specs were read in Dec 2026 and are assumed unchanged since 1 Mar.</li>
-        <li>The "Fresh card" preset uses JWLA-033 (3 Mar), after the decision time, on purpose; the page says so whenever it is on.</li>
-      </ul>
+      <ul id="flags"></ul>
     </div>
+  </div>
+  <div class="wrap">
+    <h3 style="margin-top:28px">Which publishers count, and how much</h3>
+    <p class="note" id="srcNote" hidden></p>
+    <div class="scroll"><table class="stack" id="srcTable"></table></div>
   </div>
 </footer>
 
 <script type="module">
 import * as M from "../model/card_model.js";
+import { computeCardSafe } from "../model/card_guard.js";
 import { goldenSummary } from "../model/golden_summary.js";
+import { fallbackNote, labelOf, links, loadData } from "./data.js";
 {
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -298,6 +313,7 @@ let shaOk = "checking";
 let cardVersion = null;
 let msgState = {};
 const log = [];
+let data = null; // the files in data/out/, once they have been looked for (see data.js)
 
 // ---------- inputs ----------
 const NUM = [
@@ -432,7 +448,7 @@ function drawMap(card) {
   svg.innerHTML = parts.join("");
 }
 let lastCard = null;
-const ro = new ResizeObserver(() => { if (lastCard) drawMap(lastCard); });
+const ro = new ResizeObserver(() => { if (lastCard && lastCard.options.length) drawMap(lastCard); });
 ro.observe($("#map"));
 
 // ---------- card id ----------
@@ -507,9 +523,89 @@ $("#msgs").addEventListener("click", (e) => {
   renderMsgs(lastCard);
 });
 
+// ---------- pipeline data (data/out/*.json); every file is optional ----------
+const badge = (g) => `<span class="grade ${esc(g)}">${esc(g)}</span>`;
+const tag = (s) => (s ? ` <span class="tag">${esc(s)}</span>` : "");
+const linked = (text, url) => { const u = links(url); return u.length ? u.map((x, i) => `<a href="${esc(x)}">${i ? "second link" : esc(text)}</a>`).join(", ") : esc(text); };
+const show = (sel, html) => { const el = $(sel); el.hidden = !html; el.innerHTML = html || ""; };
+const note = (key, what) => (data && !data[key] ? esc(fallbackNote(data, key, what)) : "");
+// Flags that belong to the page or to port facts, and the typed ones used only while events.json is missing.
+const PAGE_FLAGS = ["Port specs were read in Dec 2026 and are assumed unchanged since 1 Mar.", 'The "Fresh card" preset uses JWLA-033 (3 Mar), after the decision time, on purpose; the page says so whenever it is on.'];
+const TYPED_FLAGS = ["Fujairah VLSFO price of 27 Feb (USD 515/t): the only readable copy is dated 2 Mar. Watch item.", "Hapag-Lloyd suspension date rests on Arab News (grade U); the carrier's live ticker says 3 Mar.", "Grade U inputs are leads only: the NYK, MOL and K Line row, the Jebel Ali berth-fire halt, and answer-key context rows AK02 and AK03."];
+
+function renderEvents() {
+  const ev = data && data.events;
+  const late = (state.extra_listed_ports || []).length ? `<li><span class="grade">A</span><span><b>2026-03-03 (look-ahead)</b> JWC JWLA-033 adds Bahrain, Kuwait, Oman and Qatar to the listed areas. Used here only to show a fresh card.</span></li>` : "";
+  $("#evHead").textContent = "What happened: " + M.EVENT.headline;
+  show("#evNote", note("events", "the model's built-in summary"));
+  if (!ev) {
+    show("#evAlert", ""); show("#evWatch", ""); show("#evConf", esc(M.EVENT.confirmation));
+    $("#evSrc").innerHTML = M.EVENT.sources.map((s) => `<li>${badge(s.grade)}<span><b>${esc(s.date)}</b> ${esc(s.text)}. <a href="${esc(s.url)}">Source</a></span></li>`).join("") + late;
+    $("#flags").innerHTML = [...TYPED_FLAGS, ...PAGE_FLAGS].map((f) => `<li>${esc(f)}</li>`).join("");
+    return;
+  }
+  const byId = (id) => ev.events.find((e) => e.id === id);
+  const short = (id) => { const e = byId(id); return e ? `${badge(e.grade)} ${linked(e.source, e.url)} (${esc(e.date)})` : esc(id); };
+  const a = ev.alert && ev.alert.raised ? ev.alert : null;
+  $("#evAlert").classList.toggle("quiet", !a);
+  show("#evAlert", a ? `<p><b>${esc(a.text)}</b></p><p>Raised by ${short(a.trigger)}</p><p>Confirmed by ${a.confirmed_by.map(short).join(", ")}</p>`
+    : `<p><b>No alert.</b> An alert needs a grade A source and a second source from a different publisher.</p>`);
+  const c = ev.counts || {};
+  show("#evConf", esc(`Everything the agent could see by 23:59 UTC on 1 March 2026, oldest first${c.timeline_rows ? `: ${c.timeline_kept} of ${c.timeline_rows} timeline rows` : ""}.`));
+  $("#evSrc").innerHTML = ev.events.map((e) => `<li>${badge(e.grade)}<span><b>${esc(e.date)}</b>${e.date_precision && e.date_precision !== "day" ? " (approximate)" : ""}${tag(labelOf(e.grade))} ${esc(e.event.replace(/\.$/, ""))}. <span class="why">${esc(e.id)}, ${linked(e.source, e.url)}</span></span></li>`).join("") + late;
+  const watch = ev.watch_items || [];
+  show("#evWatch", watch.length ? `<b>Watch items</b> (not enough for an alert on their own): ${watch.map((w) => `${esc(w.id)} ${esc((byId(w.id) || {}).source || "")}: ${esc(w.reason)}`).join("; ")}.` : "");
+  $("#flags").innerHTML = [...(ev.flags || []).map((f) => `<b>${esc(f.type)}</b>${f.id ? ` (${esc(f.id)})` : ""}: ${esc(f.text)}`), ...PAGE_FLAGS.map(esc)].map((f) => `<li>${f}</li>`).join("");
+}
+// A port's latest status before the decision time. It informs the reader; the model's checks still decide.
+function portStatus(name) {
+  const p = data.ports.ports.find((x) => x.name === name);
+  if (!p) return `<span class="why">not in the pipeline's port list</span>`;
+  const s = p.status;
+  const stale = p.stale ? ` <span class="tag" title="${esc((p.flags || []).join("; "))}">stale</span>` : "";
+  // A war-risk listing stays in force until it is replaced, but it says nothing about whether the port is working.
+  if (s && s.type === "jwc_listed") return `no operating report found${stale}<br><span class="why">War-risk listing in force: ${esc(s.text)}, ${esc(s.date)}, grade ${esc(s.grade)}, ${linked(s.source, s.url)}</span>`;
+  return `${s ? `${esc(s.text)}${tag(labelOf(s.grade))}<br><span class="why">${esc(s.date)}, grade ${esc(s.grade)}, ${linked(s.source, s.url)}</span>` : "no operating report found"}${stale}`;
+}
+function renderSources() {
+  show("#srcNote", note("sources", "the grading rule only"));
+  const list = data && data.sources ? data.sources.publishers : null;
+  $("#srcTable").innerHTML = list
+    ? `<thead><tr><th>Publisher</th><th>Grade</th><th>Can raise an alert</th><th>Official sites</th><th>Note</th></tr></thead><tbody>${list.map((p) => `<tr><td>${esc(p.publisher)}</td><td>${badge(p.grade)}</td><td>${p.can_alert ? "yes, with a second source" : "no"}</td><td>${esc((p.domains || []).join(", "))}</td><td>${esc(p.note || "")}</td></tr>`).join("")}</tbody>`
+    : `<thead><tr><th>Grade</th><th>Who</th><th>What it can do</th></tr></thead><tbody>${[["A", "JWC, UKMTO, JMIC, IMO and SOLAS, canal authorities", "Raise an alert, with a second source from a different publisher"], ["B", "Carriers, terminals, P&I clubs, DCSA, BIMCO, UNCTAD", "Confirm an alert; alone it makes a watch item"], ["C", "Trade press, price agencies, ship-tracking analysis", "Support only, labelled unconfirmed"], ["U", "News, blogs, Wikipedia, trackers", "A lead for a person to check"]].map(([g, who, what]) => `<tr><td>${badge(g)}</td><td>${esc(who)}</td><td>${esc(what)}</td></tr>`).join("")}</tbody>`;
+}
+const ship = () => (data && data.fleet ? data.fleet.ships[0] : null);
+const MODEL_SPEEDS = [14, 18]; // the only speeds the model has a fuel burn for
+// The last ship report sets position, speed and fuel, unless someone has already changed an input.
+function applyShipReport() {
+  const s = ship();
+  if (!s || undo.length) return;
+  state.position = M.POSITIONS[s.position] ? s.position : null; state.rob_t = s.rob_t;
+  if (MODEL_SPEEDS.includes(s.speed_kn)) state.speed_kn = s.speed_kn;
+}
+const shipPlace = (s) => (M.POSITIONS[s.position] ? s.position : `${s.lat}, ${s.lon} (outside the route table)`);
+function renderShip() {
+  const s = ship();
+  show("#fleetNote", !s ? (data && !data.refused.fleet ? "No ship report loaded; showing the worked example's position, speed and fuel." : note("fleet", "the worked example's position, speed and fuel"))
+    : `Last ship report: ${esc(s.ship)} at ${esc(shipPlace(s))}, ${esc(s.speed_kn)} kn, ${esc(s.rob_t)} t on board, ${esc(s.report_time_utc.slice(0, 16).replace("T", " "))} UTC${Number.isFinite(s.age_hours_at_decision) ? `, ${esc(fmt(s.age_hours_at_decision, 1))} h before the decision time` : ""}.${s.stale ? tag("stale") : ""}${MODEL_SPEEDS.includes(s.speed_kn) ? "" : ` The model has fuel figures for ${MODEL_SPEEDS.join(" and ")} kn only, so the speed input was not changed.`}`);
+}
+function renderModelInfo(card) {
+  $("#modelInfo").innerHTML = [`card_model.js version ${esc(card.model_version)}, decision time ${esc(card.decision_time)}`, `Expected SHA-256 (from the doc): ${MODEL_SHA.slice(0, 8)}…${MODEL_SHA.slice(-4)}`, `Golden file: worked_example_expected.json`, data && data.events ? `Events: data/out/events.json, made by the pipeline's replay filter on ${esc(String(data.events.generated_at).slice(0, 10))}` : `Event sources: JMIC and UKMTO advisories (grade A), Steamship Mutual L.478 and carrier notices (grade B), linked above`]
+    .map((x) => `<li>${x}</li>`).join("");
+}
+// The ship is outside the model's route table: no option, cost or message can be worked out, so the page shows none (see card_guard.js).
+function renderEscalation(card) {
+  const tl = card.timeline;
+  $("#rec").className = "rec none";
+  $("#rec").innerHTML = `<h2>No options: people must decide</h2><p><b>${esc(card.steps[0].text)}.</b></p><p>The card gives no cost, fuel figure or message for this ship, and nothing is sent. To see the card for a position the model knows, pick one under <a href="#inputs">Inputs</a>.</p>`;
+  $("#timeline").innerHTML = [["Card issued", tl.card_issued], ["Backup approver from", tl.backup_approver_after], ["Decision deadline", tl.decision_deadline]].map(([x, y]) => `<div>${esc(x)}<b>${esc(y)}</b></div>`).join("");
+  $("#msgs").innerHTML = "<p>No messages are drafted, because there is no plan to send.</p>";
+  renderLog();
+}
+
 // ---------- render ----------
 function render() {
-  const card = M.computeCard(state);
+  const card = computeCardSafe(state);
   card.id = "HMZ-" + fnv(JSON.stringify(state)).toUpperCase();
   if (cardVersion && cardVersion !== card.id) {
     if (Object.values(msgState).some((s) => s.by.length || s.rejected || s.text)) log.push([stamp(), card.id, "All messages", `card ${cardVersion} superseded; approvals lapse`, "system"]);
@@ -520,7 +616,8 @@ function render() {
   syncFields();
   const pick = card.options.find((o) => o.label === card.pick) || null;
   $("#lookahead").hidden = !(state.extra_listed_ports || []).length;
-  $("#posLabel").textContent = M.POSITIONS[state.position].label;
+  const place = M.POSITIONS[state.position];
+  $("#posLabel").textContent = place ? place.label : ship() ? shipPlace(ship()) : "an unknown position";
   const atDefaults = JSON.stringify(state) === JSON.stringify(M.DEFAULTS);
   $("#chips").innerHTML = [
     `<span class="chip">Card ${esc(card.id)}</span>`,
@@ -530,6 +627,14 @@ function render() {
     `<span class="chip ${golden === true ? "good" : golden === false ? "bad" : ""}">${golden === true ? "Reproduces the doc's worked example exactly" : golden === false ? "Does not reproduce the worked example" : "Checking the worked example"}</span>`,
     atDefaults ? "" : `<span class="chip warn">Inputs changed: not the worked example</span>`,
   ].join("");
+
+  renderEvents();
+  renderSources();
+  renderShip();
+  renderModelInfo(card);
+  const escalate = !card.options.length;
+  document.body.classList.toggle("escalate", escalate);
+  if (escalate) { renderEscalation(card); return; }
 
   // recommendation
   const pf = card.plan_fuel;
@@ -556,12 +661,6 @@ function render() {
   $("#timeline").innerHTML = [["Card issued", tl.card_issued], ["Backup approver from", tl.backup_approver_after], ["Decision deadline", tl.decision_deadline], ["Hold until", tl.hold_until || "no hold step"], [pick ? `ETA ${pick.dest === "Jebel Ali" ? "Jebel Ali" : pick.dest}` : "ETA", tl.eta_pick || "none"], ["Original ETA Jebel Ali", tl.original_eta_jebel_ali]]
     .map(([a, b]) => `<div>${esc(a)}<b>${esc(b)}</b></div>`).join("");
 
-  // event
-  $("#evHead").textContent = "What happened: " + M.EVENT.headline;
-  $("#evConf").textContent = M.EVENT.confirmation;
-  $("#evSrc").innerHTML = M.EVENT.sources.map((s) => `<li><span class="grade ${s.grade}">${s.grade}</span><span><b>${esc(s.date)}</b> ${esc(s.text)}. <a href="${esc(s.url)}">Source</a></span></li>`).join("") +
-    ((state.extra_listed_ports || []).length ? `<li><span class="grade">A</span><span><b>2026-03-03 (look-ahead)</b> JWC JWLA-033 adds Bahrain, Kuwait, Oman and Qatar to the listed areas. Used here only to show a fresh card.</span></li>` : "");
-
   // options
   $("#opts").innerHTML = ORDER.map((k) => { const o = card.best[k]; if (!o) return "";
     const isPick = o.label === card.pick;
@@ -583,8 +682,11 @@ function render() {
     `<tr class="${o.label === card.pick ? "pickrow" : ""}"><td>${esc(o.label)}</td><td class="n">${fmt(o.nm)}</td><td class="n">${sd(o.extra_ship_days)}</td><td class="n">${fmt(o.cargo_delay_days, 2)}</td><td class="n">${t1(o.fuel.need_t)} / <span class="${o.fuel.ok ? "pass" : "fail"}">${t1(o.fuel.margin_t)}</span></td><td><span class="tier t-${o.risk.tier.toLowerCase()}">${o.risk.tier}</span></td><td class="n">${rng(o.cost.total_low, o.cost.total_high)}</td><td>${o.label === card.pick ? "Recommended" : o.recommendable ? "Allowed" : esc("Blocked: " + o.blocked_by.join("; "))}</td></tr>`).join("")}</tbody>`;
   const seen = new Set(); const withChecks = card.options.filter((o) => o.checks.length && o.dest !== "Jebel Ali" && !seen.has(o.dest) && seen.add(o.dest));
   const cell = (c) => `<span class="${c.result === "pass" ? "pass" : c.result === "fail" ? "fail" : "unc"}">${c.result}</span><br><span class="why">${esc(c.text)}</span>`;
-  $("#checks").innerHTML = `<thead><tr><th>Port</th><th>Listed</th><th>Draught 14.0 m</th><th>Reefer plugs</th><th>DG boxes</th><th>Bunkers</th><th>Operating, yard</th><th>Blocks on</th></tr></thead><tbody>${withChecks.map((o) =>
-    `<tr><td><b>${esc(o.dest)}</b></td>${o.checks.map((c) => `<td>${cell(c)}</td>`).join("")}<td>${esc(o.checks.filter((c) => c.blocking).map((c) => c.name.startsWith("Draught") ? "draught" : c.name.startsWith("Reefer") ? "reefer plugs" : "yard full").join(", ") || "nothing")}</td></tr>`).join("")}</tbody>`;
+  const hasPorts = !!(data && data.ports);
+  show("#portNote", hasPorts ? "The last column is each port's latest status published by the decision time. It is there to inform you: the model's six checks decide. Stale means older than the age limit at the decision time, or no status at all." : note("ports", "the model's built-in port checks"));
+  show("#portDest", hasPorts && data.ports.ports.some((p) => p.name === "Jebel Ali") ? `<b>Jebel Ali</b> (booked destination), last status seen: ${portStatus("Jebel Ali")}` : "");
+  $("#checks").innerHTML = `<thead><tr><th>Port</th><th>Listed</th><th>Draught 14.0 m</th><th>Reefer plugs</th><th>DG boxes</th><th>Bunkers</th><th>Operating, yard</th><th>Blocks on</th>${hasPorts ? "<th>Last status seen</th>" : ""}</tr></thead><tbody>${withChecks.map((o) =>
+    `<tr><td><b>${esc(o.dest)}</b></td>${o.checks.map((c) => `<td>${cell(c)}</td>`).join("")}<td>${esc(o.checks.filter((c) => c.blocking).map((c) => c.name.startsWith("Draught") ? "draught" : c.name.startsWith("Reefer") ? "reefer plugs" : "yard full").join(", ") || "nothing")}</td>${hasPorts ? `<td>${portStatus(o.dest)}</td>` : ""}</tr>`).join("")}</tbody>`;
 
   // costs
   if (pick) {
@@ -613,10 +715,6 @@ function render() {
   $("#split").innerHTML = `<thead><tr><th>Option</th><th class="n">Scored rows</th><th>Rows</th></tr></thead><tbody>${ORDER.map((k) => `<tr><td>${NAMES[k]}</td><td class="n">${sc.split[k]}</td><td>${esc(M.ANSWER_KEY_SCORED.filter((r) => r.option === k).map((r) => `${r.id} ${r.who}`).join("; "))}</td></tr>`).join("")}</tbody>`;
   $("#steps").innerHTML = `<thead><tr><th>Step</th><th>Agent's option</th><th>Match</th><th class="n">Share</th></tr></thead><tbody>${sc.per_step.map((s) => `<tr><td>${s.step}</td><td>${NAMES[s.option]}</td><td>${s.match ? "Yes: " + esc(s.matched_rows.join(", ")) : "No"}</td><td class="n">${esc(s.share)}</td></tr>`).join("")}</tbody>`;
 
-  // model info
-  $("#modelInfo").innerHTML = [`card_model.js version ${esc(card.model_version)}, decision time ${esc(card.decision_time)}`, `Expected SHA-256 (from the doc): ${MODEL_SHA.slice(0, 8)}…${MODEL_SHA.slice(-4)}`, `Golden file: worked_example_expected.json`, `Event sources: JMIC and UKMTO advisories (grade A), Steamship Mutual L.478 and carrier notices (grade B), linked above`]
-    .map((x) => `<li>${x}</li>`).join("");
-
   drawMap(card);
   renderMsgs(card);
 }
@@ -630,6 +728,9 @@ $("#undo").addEventListener("click", () => { if (undo.length) { state = undo.pop
 $("#reset").addEventListener("click", () => setState(clone(M.DEFAULTS)));
 $("#copyF").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("#formulas").textContent); $("#copied").textContent = "Copied."; } catch { $("#copied").textContent = "Copy was blocked; select the text instead."; } });
 render();
+
+// The pipeline's files. Until they arrive the page already works on the model's built-in text.
+loadData("../data/out/").then((d) => { data = d; applyShipReport(); render(); });
 
 // Checks: the model file's hash and the worked example against the golden file.
 const deq = (a, b) => { if (a === b) return true; if (typeof a !== typeof b || a === null || b === null || typeof a !== "object") return false; if (Array.isArray(a) !== Array.isArray(b)) return false; const ka = Object.keys(a), kb = Object.keys(b); if (ka.length !== kb.length) return false; return ka.every((k) => deq(a[k], b[k])); };
