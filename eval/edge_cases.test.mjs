@@ -1,8 +1,10 @@
-// edge_cases.test.mjs: one check per edge case in design doc D10, run against model/card_model.js.
+// edge_cases.test.mjs: one check per edge case in design doc D10, run against model/card_model.js
+// and, for a ship outside the model's route table, model/card_guard.js.
 // Run: node eval/edge_cases.test.mjs   (Node 18 or later; no packages needed)
 // The expected values were checked against model 1.0.1 on 15 Dec 2026. If a check fails, do not change
 // the expected value to make it pass: the model or the doc is wrong, so raise it in docs/CHANGE_REQUESTS.md.
 import assert from "node:assert/strict";
+import { computeCardSafe } from "../model/card_guard.js";
 import { computeCard, DEFAULTS, MODEL_VERSION } from "../model/card_model.js";
 
 const defaultsAtStart = JSON.stringify(DEFAULTS);
@@ -64,6 +66,19 @@ test("ship trapped inside, on the approach (P1): holds at H1, then Salalah, USD 
   assert.match(c.steps[0].text, /Hold at H1/);
   assert.equal(c.pick, "Divert to Salalah");
   assert.equal(c.plan_total_usd, 7718128);
+});
+
+test("ship trapped inside, west of Hormuz (G1) or position unknown: no pick, escalate, no crash", () => {
+  for (const position of ["G1", null]) {
+    const c = computeCardSafe({ position });
+    assert.equal(c.pick, null);
+    assert.equal(c.plan_total_usd, null);
+    assert.deepEqual(c.options, []);
+    assert.deepEqual(c.steps.map((s) => s.option), ["escalate"]);
+    assert.match(c.steps[0].text, /duty ops manager and the CSO must decide/);
+  }
+  // Positions the model does know must come back exactly as the model computes them.
+  for (const position of ["P1", "P2", "H1"]) assert.deepEqual(computeCardSafe({ position }), computeCard({ position }));
 });
 
 test("alternate port full (Salalah): hold until the strait reopens, refuel at Duqm", () => {
