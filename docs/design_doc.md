@@ -469,7 +469,7 @@ The test also checks properties that must always hold: no Critical option is eve
 |---|---|---|
 | No safe port nearby | If no option passes the gates, the card says so, recommends holding outside listed waters and escalates to the CSO and master; nothing is sent | Fuel on board 150 t |
 | No fuel at the nearest port | Refuel only at bunker ports outside listed waters that the ship can reach with its reserve intact; if Duqm has no fuel, the hold option refuels at Salalah | "Duqm has no fuel" switch |
-| Ship trapped inside the Gulf | A ship at P1 holds at H1 first and its options are judged on the route after it leaves listed waters. A ship west of Hormuz is not in version 1's route table; every option would show Critical and the card escalates. Adding Gulf positions is on the roadmap | Position P1 |
+| Ship trapped inside the Gulf | A ship at P1 holds at H1 first and its options are judged on the route after it leaves listed waters. A ship west of Hormuz is not in version 1's route table; the card shows no options and escalates to the duty ops manager and CSO. Adding Gulf positions is on the roadmap | Position P1 |
 | Reefer or DG cargo | Reefer plugs block a port; delays over 21 days are flagged for reefers; DG acceptance is a confirm task and class 1 needs a UAE permit | Reefer count, confirmed-plug switches |
 | Alternate port full | The yard check fails and blocks; the next option takes over | "Salalah yard full" switch |
 | Seizure as well as strikes | Seizure is a threat type; a linked ship in listed waters is Critical | Links switch |
@@ -498,7 +498,7 @@ We score only the eight answer_key.csv rows marked "scoring only". A step matche
 | 1 | Hold up to 48 h | Yes: AK09, AK13, AK18 | 3 of 8 |
 | 2 | Divert to Salalah | Yes: AK11, AK12, AK14, AK17 | 4 of 8 |
 
-Both steps match actions carriers took. Three cautions keep this honest. First, a two-step plan gets two chances to match, so each step is scored on its own; a plan that always held would score 3 of 8 and one that always diverted 4 of 8. Second, no scored row names Salalah: CMA CGM's contingency ports are Fujairah or Khor Fakkan (inferred) and MSC's "next safe port" is unnamed. Carriers that diverted chose ports inside listed waters, which our gates block without CSO sign-off; with sign-off and confirmed plugs, the card picks Khor Fakkan for USD 2.49 million. Third, five of the eight rows rest on grade C ship-tracking analysis, and AK08 was reported on 2 March, so the key itself is thin.
+Both steps match actions carriers took. Three cautions keep this honest. First, a two-step plan gets two chances to match, so each step is scored on its own; a plan that always held would score 3 of 8 and one that always diverted 4 of 8. Second, no scored row names Salalah: CMA CGM's contingency ports are Fujairah or Khor Fakkan (inferred) and MSC's "next safe port" is unnamed. Carriers that diverted chose ports inside listed waters, which our gates block without CSO sign-off; with sign-off and confirmed plugs, the card picks Khor Fakkan for USD 2.49 million. Third, six of the eight rows are grade C: four from Kpler ship tracking and two from Lloyd's List, and AK08 was reported on 2 March, so the key itself is thin. Under a strict reading of the rule, AK09 (COSCO ships inside the Gulf) would not count; the seven remaining rows split hold 2, divert 4, turn back 1, and both steps still match.
 
 ### D12. Worked example
 
