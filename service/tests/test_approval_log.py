@@ -104,7 +104,7 @@ class ServiceTest(DeskCase):
     def test_an_edit_clears_approvals_and_needs_them_again(self):
         self.decide("Ada", "Duty ops manager")
         self.assertEqual(self.decide("Ben", "CSO", "edit", edit_text="Hold at P2.\nReport at noon.")[0], 200)
-        self.assertEqual(self.state(), {"by": [], "rejected": None, "text": "Hold at P2.\nReport at noon."})
+        self.assertEqual(self.state(), {"by": [], "rejected": None, "text": "Hold at P2.\nReport at noon.", "sent": False, "master": None})
         self.refused(self.decide("Ada", "Duty ops manager"), "text has changed")
         row = self.decide("Ada", "Duty ops manager", draft_text="Hold at P2.\nReport at noon.")[1]
         self.assertEqual(row["draft_hash"], server.sha256("Hold at P2.\nReport at noon."))

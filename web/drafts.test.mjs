@@ -110,7 +110,7 @@ test("an edit clears earlier approvals, and the old text can no longer be approv
   const m = get({}, "master"), d = desk(m);
   d.tell("Ben", "CSO", "approve");
   d.tell("Ada", "Duty ops manager", "edit", { edit_text: "new text" });
-  assert.deepEqual(d.state(), { by: [], rejected: null, text: "new text" });
+  assert.deepEqual(d.state(), { by: [], rejected: null, text: "new text", sent: false, master: null });
   assert.throws(() => d.tell("Ben", "CSO", "approve", { draft_text: m.body }), /text has changed/);
   assert.throws(() => d.tell("Ben", "CSO", "edit", { edit_text: " " }), /can't be empty/);
 });

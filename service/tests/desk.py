@@ -17,7 +17,7 @@ class DeskCase(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.folder = Path(folder.name)
-        self.server = server.make_server(0, self.folder / "log.sqlite", self.folder / "card_latest.json")
+        self.server = server.make_server(0, self.folder / "log.sqlite", self.folder / "card_latest.json", self.folder / "outbox")
         self.server.RequestHandlerClass.log_message = lambda *args: None
         self.url = f"http://127.0.0.1:{self.server.server_address[1]}"
         threading.Thread(target=self.server.serve_forever, daemon=True).start()

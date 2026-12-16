@@ -14,6 +14,7 @@ from functools import cache
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import outbox
 from approval_log import ApprovalLog, Refused, sha256
 
 SERVICE = Path(__file__).resolve().parent
@@ -52,8 +53,8 @@ def first_card() -> dict:
 class Desk:
     """The approval rules around the log. One object per server."""
 
-    def __init__(self, log: ApprovalLog, latest: Path):
-        self.log, self.latest = log, latest
+    def __init__(self, log: ApprovalLog, latest: Path, outbox_folder: Path):
+        self.log, self.latest, self.outbox_folder = log, latest, outbox_folder
 
     def current(self) -> dict:
         """The card that can be approved now: the monitor's latest, or the first card if it hasn't run."""
@@ -87,7 +88,17 @@ class Desk:
                 conn, card_id=card["card_id"], card_version=now["version"], model_version=card["model_version"],
                 input_hash=card["input_hash"], message_id=message["key"], draft_hash=sha256(message["body"] if text is None else text),
                 approver=" ".join(body["approver"].split()), role=body["role"], decision=body["decision"],
-                edit_text=body["edit_text"] if body["decision"] == "edit" else None, channel=message["channel"])
+                edit_text=body["edit_text"] if body["decision"] == "edit" else None, channel=message["channel"],
+                ack=(body.get("note") or None) if body["decision"].startswith("master_") else None)
+
+    def send(self, body: dict) -> dict:
+        """Releases one approved message to the outbox folder. Returns the stored row."""
+        with self.log.transaction() as conn:
+            now, rows = self.check_current(conn, body)
+            card = run_card(now["inputs"], rows=rows, now=self.log.clock(conn), release=body.get("message_id"))
+            if card["card_id"] != now["card_id"]:
+                raise Refused("The current card's inputs don't give its card ID, so nothing can be released.")
+            return outbox.release(self.log, conn, self.outbox_folder, now["version"], card, body.get("message_id"), rows)
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -115,6 +126,8 @@ class Handler(SimpleHTTPRequestHandler):
     def post_api(self, path: str, body: dict):
         if path == "/api/decision":
             return self.desk.decide(body)
+        if path == "/api/send":
+            return self.desk.send(body)
         if path == "/api/clock":
             with self.desk.log.transaction() as conn:
                 try:
@@ -200,8 +213,9 @@ class Handler(SimpleHTTPRequestHandler):
             super().log_request(code, size)
 
 
-def make_server(port: int = 8000, db: Path = SERVICE / "approvals.sqlite", latest: Path = ROOT / "data/out/card_latest.json") -> ThreadingHTTPServer:
-    desk = Desk(ApprovalLog(db), latest)
+def make_server(port: int = 8000, db: Path = SERVICE / "approvals.sqlite", latest: Path = ROOT / "data/out/card_latest.json",
+                outbox_folder: Path = SERVICE / "outbox") -> ThreadingHTTPServer:
+    desk = Desk(ApprovalLog(db), latest, outbox_folder)
     return ThreadingHTTPServer(("127.0.0.1", port), type("DeskHandler", (Handler,), {"desk": desk}))
 
 

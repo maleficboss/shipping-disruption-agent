@@ -6,3 +6,4 @@ When you need something changed in a folder someone else owns, add a row here an
 |---|---|---|---|---|
 | 15 Dec 2026 | Usman | Usman | INTERFACES section 6: the CSO always co-signs the voyage instruction (design doc B7 and D6); `/api/decision` also takes `inputs`; `/api/send` also takes `card_version`; new `/api/clock` and a `replay_time` log column. No change to anyone else's files | Done |
 | 16 Dec 2026 | Usman | Usman | INTERFACES section 6: how refusals look; `draft_text` must be the current text; two approvals need two different people; the duty ops manager backs up the insurer notice after 2 hours; only the issued card version can be approved. No change to anyone else's files | Done |
+| 16 Dec 2026 | Usman | Usman | INTERFACES section 6: a `note` field for the master's reason, the outbox folder layout, and every reason a release is refused. No change to anyone else's files | Done |

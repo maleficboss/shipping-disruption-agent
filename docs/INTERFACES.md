@@ -170,10 +170,10 @@ Only grade A has `can_alert: true`. `domains` is the allowlist the watcher fetch
 |---|---|
 | `GET /api/health` | `{"ok": true, "log_rows": 12}` |
 | `GET /api/clock`, `POST /api/clock` | `{"replay_time": "2026-03-01T23:59:00Z"}`. The replay clock starts at the decision time and only moves forward; `POST` moves it. The 2-hour backup rule and the deadline are judged on this time, not on today's date |
-| `POST /api/decision` | `{card_id, card_version, model_version, input_hash, inputs, message_id, draft_text, approver, role, decision, edit_text, channel}` returns the stored row. `inputs` is the same object as in section 5; the server recomputes the card from it and refuses if `card_id` or `input_hash` doesn't match. `draft_text` must be the current text, so nobody approves wording that has since changed. `approver` is the person's name and can't be empty |
+| `POST /api/decision` | `{card_id, card_version, model_version, input_hash, inputs, message_id, draft_text, approver, role, decision, edit_text, channel, note}` returns the stored row. `inputs` is the same object as in section 5; the server recomputes the card from it and refuses if `card_id` or `input_hash` doesn't match. `draft_text` must be the current text, so nobody approves wording that has since changed. `approver` is the person's name and can't be empty. `note` is the master's reason: needed for `master_override`, optional for `master_accept` |
 | `GET /api/log` | All rows, oldest first |
 | `GET /api/log/verify` | `{"ok": true, "rows": 12}` or `{"ok": false, "broken_at": 7}` |
-| `POST /api/send` | `{card_id, card_version, message_id}`: writes the approved message to `service/outbox/` if every required approval is in for that card version; otherwise refuses with the missing roles. The version is needed because the same inputs always give the same `card_id` |
+| `POST /api/send` | `{card_id, card_version, message_id}`: writes the approved message to `service/outbox/` if every required approval is in for that card version; otherwise refuses with the missing roles. Also refused: a rejected or already released message, a superseded card, the deadline passed, approvals of a different text, or a broken log chain. The version is needed because the same inputs always give the same `card_id` |
 | `GET /api/card/latest` | `data/out/card_latest.json`, or the worked example as version 1 until the monitor has written that file. Only this card version can be approved; a what-if card made by changing inputs on the page can't |
 
 SQLite table `approvals` (file `service/approvals.sqlite`, not committed):
@@ -187,13 +187,15 @@ SQLite table `approvals` (file `service/approvals.sqlite`, not committed):
 | `message_id` | `master`, `port`, `ja`, `cargo`, `ins` or `ukmto` (the keys the page already uses) |
 | `draft_hash` | SHA-256 of the draft text as approved |
 | `approver`, `role` | Named person and role: `Duty ops manager`, `Head of network ops`, `CSO`, `Commercial or legal`, `Master` |
-| `decision` | `approve`, `edit`, `reject`, `master_accept`, `master_override`, `missed_deadline`, `superseded`, `sent` |
+| `decision` | `approve`, `edit`, `reject`, `master_accept`, `master_override`, `missed_deadline`, `superseded`, `sent`. `sent` means written to the outbox: the MVP sends nothing |
 | `edit_text` | The edited text, if any |
 | `channel` | Email over VSAT, Inmarsat-C, DCSA Port Call, email, portal |
-| `send_result`, `ack` | Filled by the outbox and when an acknowledgement is recorded |
+| `send_result`, `ack` | `send_result` is filled by the outbox. `ack` holds the master's note, if any |
 | `prev_hash`, `row_hash` | `row_hash` = SHA-256 of `prev_hash` plus the row's other fields as sorted-key JSON (UTF-8, `", "` and `": "` as separators). The first row's `prev_hash` is 64 zeros |
 
-Approval rules (design doc B7 and D6): the voyage instruction always needs two people, whatever the risk tier: the duty ops manager (or head of network ops after 2 hours) and the CSO, who co-signs the security content. The master then accepts or overrides (SOLAS V/34-1). The End of Voyage notice also needs commercial or legal. Insurer notices need the CSO (or the duty ops manager after 2 hours). Two approvals of one message must come from two different people. An edit resets that message's approvals. A new card version lapses every approval. If nobody approves by the deadline, nothing is sent, a `missed_deadline` row is logged and the CSO is alerted.
+The outbox holds one folder per card version, `service/outbox/<card_id>_v<version>/`, not committed. Each release writes `<message_id>.txt` (the approved text; its SHA-256 is `draft_hash`) and `<message_id>.json` (who approved it and when). An unedited voyage instruction also gets `master_inmarsat_c.txt`, its short version.
+
+Approval rules (design doc B7 and D6): the voyage instruction always needs two people, whatever the risk tier: the duty ops manager (or head of network ops after 2 hours) and the CSO, who co-signs the security content. Once it is released, the master accepts or overrides it (SOLAS V/34-1); an override needs a reason. The End of Voyage notice also needs commercial or legal. Insurer notices need the CSO (or the duty ops manager after 2 hours). Two approvals of one message must come from two different people. An edit resets that message's approvals. A new card version lapses every approval. If nobody approves by the deadline, nothing is sent, a `missed_deadline` row is logged and the CSO is alerted.
 
 ## 7. `eval/report.json` (justkiki)
 

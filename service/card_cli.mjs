@@ -2,12 +2,13 @@
 // It reads JSON on standard input and prints JSON, for example:
 //   echo '{"inputs": {"rob_t": 150}}' | node service/card_cli.mjs
 // inputs: only what differs from DEFAULTS. Optional: rows (this card version's log rows) and now (replay time) add each
-// message's state; action {message_id, approver, role, decision, draft_text, edit_text} adds "refused": the reason, or null.
+// message's state; action {message_id, approver, role, decision, draft_text, edit_text, note}, or release (a message_id),
+// adds "refused": the reason, or null.
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { computeCardSafe } from "../model/card_guard.js";
 import { DEFAULTS } from "../model/card_model.js";
-import { canonical, cardIdOf, clockText, drafts, MODEL_SPEEDS, refusal, stateFrom } from "../web/drafts.js";
+import { canonical, cardIdOf, clockText, drafts, MODEL_SPEEDS, refusal, releaseRefusal, stateFrom } from "../web/drafts.js";
 
 // The service takes inputs from outside, so a misspelt name or a wrong type must stop here, not give a wrong card.
 function problemWith(inputs) {
@@ -22,7 +23,7 @@ function problemWith(inputs) {
   return null;
 }
 
-function run({ inputs = {}, rows = [], now = null, action = null }) {
+function run({ inputs = {}, rows = [], now = null, action = null, release }) {
   const bad = problemWith(inputs);
   if (bad) return { error: bad };
   const p = { ...DEFAULTS, ...inputs };
@@ -35,9 +36,9 @@ function run({ inputs = {}, rows = [], now = null, action = null }) {
     pick: card.pick, pick_option: card.pick_option, steps: card.steps, plan_total_usd: card.plan_total_usd,
     timeline: { card_issued, backup_approver_after, decision_deadline }, messages,
   };
-  if (action) {
-    const m = messages.find((x) => x.key === action.message_id);
-    out.refused = m ? refusal(m, m.state, action, clockText(now)) : `This card has no message called ${action.message_id}.`;
+  if (action || release !== undefined) {
+    const key = action ? action.message_id : release, m = messages.find((x) => x.key === key);
+    out.refused = !m ? `This card has no message called ${key}.` : action ? refusal(m, m.state, action, clockText(now)) : releaseRefusal(m, m.state, clockText(now));
   }
   return out;
 }

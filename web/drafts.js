@@ -77,22 +77,33 @@ export const clockText = (iso) => `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`
 const person = (x) => `${x.name} (${x.role})`;
 const sameName = (a, b) => a.trim().replace(/\s+/g, " ").toLowerCase() === b.trim().replace(/\s+/g, " ").toLowerCase();
 
+const MASTER_ANSWERS = ["master_accept", "master_override"];
+
 // A message's state is whatever its log rows add up to. rows: this message's rows for one card version, oldest first.
 export function stateFrom(rows) {
-  const st = { by: [], rejected: null, text: null };
+  const st = { by: [], rejected: null, text: null, sent: false, master: null };
   for (const r of rows) {
     const who = { role: r.role, name: r.approver };
     if (r.decision === "approve") { st.rejected = null; st.by.push(who); }
     else if (r.decision === "edit") { st.text = r.edit_text; st.by = []; }
     else if (r.decision === "reject") { st.rejected = who; st.by = []; }
+    else if (r.decision === "sent") st.sent = true;
+    else if (MASTER_ANSWERS.includes(r.decision)) st.master = { decision: r.decision, name: r.approver, note: r.ack ?? null };
   }
   return st;
 }
 
-// Why an action isn't allowed, or null if it is. a: { approver, role, decision, draft_text, edit_text }; now: clockText of the replay clock.
+// Why an action isn't allowed, or null if it is. a: { approver, role, decision, draft_text, edit_text, note }; now: clockText of the replay clock.
 export function refusal(m, st, a, now) {
   if (!ROLES.includes(a.role)) return `Unknown role: ${a.role}.`;
   if (typeof a.approver !== "string" || !a.approver.trim()) return "Type your name first: every decision needs a named person.";
+  if (MASTER_ANSWERS.includes(a.decision)) { // SOLAS V/34-1: the master's decision stands, whatever was approved ashore
+    if (m.key !== "master") return "Only the voyage instruction takes the master's answer.";
+    if (a.role !== "Master") return "Only the master can accept or override the instruction.";
+    if (!st.sent) return "The master can answer the instruction only after it has been released.";
+    return a.decision === "master_override" && !(typeof a.note === "string" && a.note.trim()) ? "An override needs a reason for the log." : null;
+  }
+  if (st.sent) return "This message was already released, so it can't be changed. A new card version starts again.";
   if (a.decision === "reject") return null;
   if (a.decision === "edit") return typeof a.edit_text === "string" && a.edit_text.trim() ? null : "An edited message can't be empty.";
   if (a.decision !== "approve") return `Unknown decision: ${a.decision}.`;
@@ -105,10 +116,19 @@ export function refusal(m, st, a, now) {
   return null;
 }
 
+// Why a message can't be released to the outbox, or null if it can.
+export function releaseRefusal(m, st, now) {
+  if (st.sent) return "This message was already released.";
+  if (st.rejected || missing(m, st).length) return `Not released. ${msgStatus(m, st)[1]}.`;
+  return now >= m.deadline ? `The decision deadline (${m.deadline}) has passed, so nothing can be released. The replay clock is at ${now}.` : null;
+}
+
 export function msgStatus(m, st) {
   if (st.rejected) return ["rejected", `Rejected by ${person(st.rejected)}`];
   const left = missing(m, st);
-  if (!left.length) return ["approved", `Approved by ${st.by.map(person).join(" and ")}. Logged; nothing is sent from this demo.`];
+  if (st.master) return ["approved", `Released. ${st.master.name} (Master) ${st.master.decision === "master_accept" ? "accepted it" : `overrode it: ${st.master.note}`}`];
+  if (st.sent) return ["approved", `Approved by ${st.by.map(person).join(" and ")}, then released to the outbox folder. Nothing was sent.`];
+  if (!left.length) return ["approved", `Approved by ${st.by.map(person).join(" and ")}`];
   if (st.by.length) return ["", `Approved by ${st.by.map(person).join(", ")}; still needs ${left.map((g) => g.join(" or ")).join(" + ")}`];
   return ["", `Awaiting ${needsText(m)}`];
 }

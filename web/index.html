@@ -245,7 +245,7 @@ break_even    = pick total / (hire + burn_hold × price + carrying per day)</pre
 <section class="band alt" id="messages">
   <div class="wrap">
     <h2>Messages awaiting approval</h2>
-    <p>The agent drafts; people send. Nothing leaves this page: it has no outbound channel, so an approved message is only logged.</p>
+    <p>The agent drafts; people decide. Nothing is sent from here. With the approval service running, a fully approved message can be written to an outbox folder on this computer; on the public page it is only logged.</p>
     <div class="acts" style="margin-bottom:16px"><label for="who" style="font-weight:700">Your name</label><input id="who" autocomplete="name" style="width:200px"><label for="role" style="font-weight:700">Acting as</label><select id="role" style="width:auto"></select><span id="logBadge"></span></div>
     <div class="alertbox" id="whatIf" hidden></div>
     <div class="msgs" id="msgs"></div>
@@ -293,7 +293,7 @@ import * as M from "../model/card_model.js";
 import { computeCardSafe } from "../model/card_guard.js";
 import { goldenSummary } from "../model/golden_summary.js";
 import { fallbackNote, labelOf, links, loadData } from "./data.js";
-import { canonical, cardIdOf, clockText, drafts, fmt, MODEL_SPEEDS, msgStatus, needsText, neg, refusal, ROLES, stateFrom, t1, usd } from "./drafts.js";
+import { canonical, cardIdOf, clockText, drafts, fmt, MODEL_SPEEDS, msgStatus, needsText, neg, refusal, releaseRefusal, ROLES, stateFrom, t1, usd } from "./drafts.js";
 {
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -472,6 +472,7 @@ const cardRows = () => (svc ? svc.rows : localRows).filter((r) => r.card_id === 
 const stateOf = (m) => stateFrom(cardRows().filter((r) => r.message_id === m.key));
 const localRow = (r) => localRows.push({ utc_time: new Date().toISOString(), replay_time: M.DECISION_TIME, card_id: lastCard.id, card_version: version, message_id: null, ...r });
 const hex = (buffer) => [...new Uint8Array(buffer)].map((x) => x.toString(16).padStart(2, "0")).join("");
+const clockNow = () => clockText(svc ? svc.clock : M.DECISION_TIME);
 const changedInputs = () => Object.fromEntries(Object.entries(state).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(M.DEFAULTS[k])));
 
 async function record(m, a) {
@@ -481,30 +482,36 @@ async function record(m, a) {
   await loadService();
 }
 
+async function release(m) {
+  await api("send", { card_id: lastCard.id, card_version: svc.card.version, message_id: m.key });
+  await loadService();
+}
+
 // ---------- messages ----------
 const shortForm = (m, st) => (st.text === null
   ? `<details class="short"><summary>Short version for Inmarsat-C, used if VSAT is down (${m.short.length} characters)</summary><pre>${esc(m.short)}</pre></details>`
   : `<p class="note">The instruction was edited, so the short Inmarsat-C version no longer matches it and is not used.</p>`);
+const masterAnswer = (off) => `<div class="acts" style="margin-top:8px"><button data-a="master_accept" ${off}>Master accepts</button><button data-a="master_override" ${off}>Master overrides</button><input id="masterNote" aria-label="The master's reason" placeholder="Reason, needed for an override" style="width:300px"></div>`;
 function renderMsgs(card) {
-  const off = issued() ? "" : "disabled";
+  const off = issued() ? "" : "disabled", now = clockNow();
   show("#whatIf", off && `<p><b>This is a what-if card, so nobody can approve it.</b> The card issued for approval is ${esc(svc.card.card_id)}, version ${esc(svc.card.version)}.</p><button id="showIssued">Show the issued card</button>`);
-  $("#msgs").innerHTML = card.options.length ? drafts(card, state).map((m) => { const st = stateOf(m); const [cls, txt] = msgStatus(m, st); const typing = m.key in editing;
+  $("#msgs").innerHTML = card.options.length ? drafts(card, state).map((m) => { const st = stateOf(m); const [cls, txt] = msgStatus(m, st); const typing = m.key in editing; const fixed = off || (st.sent ? "disabled" : "");
     return `<article class="msg ${cls}" data-key="${m.key}"><header><h3>${esc(m.title)}</h3><span class="note">To ${esc(m.to)}</span></header>
       <div class="note">Channel: ${esc(m.channel)} · Approver: ${esc(needsText(m))} · Backup: ${esc(m.backup)} · Deadline: ${esc(m.deadline)}</div>
       <textarea aria-label="Draft to ${esc(m.to)}" ${typing ? "" : "readonly"}>${esc(typing ? editing[m.key] : st.text ?? m.body)}</textarea>${m.short ? shortForm(m, st) : ""}
-      <div class="acts"><button class="primary" data-a="approve" ${off}>Approve</button><button data-a="edit" ${off}>${typing ? "Save edit" : "Edit"}</button><button data-a="reject" ${off}>Reject</button><span class="note" id="say-${m.key}" aria-live="polite">${esc(txt)}</span></div></article>`; }).join("")
+      <div class="acts"><button class="primary" data-a="approve" ${fixed}>Approve</button><button data-a="edit" ${fixed}>${typing ? "Save edit" : "Edit"}</button><button data-a="reject" ${fixed}>Reject</button>${svc ? `<button data-a="send" ${fixed || (releaseRefusal(m, st, now) ? "disabled" : "")}>Release to outbox</button>` : ""}<span class="note" id="say-${m.key}" aria-live="polite">${esc(txt)}${!svc && cls === "approved" ? ". Logged; nothing is sent from this demo." : ""}</span></div>${m.key === "master" && st.sent ? masterAnswer(off) : ""}</article>`; }).join("")
     : "<p>No messages are drafted, because there is no plan to send.</p>";
   renderLog();
 }
 const MESSAGES = { master: "Voyage instruction", port: "Berth and cargo request", ja: "Jebel Ali notice", cargo: "Cargo notice", ins: "Insurer notice", ukmto: "UKMTO position report" };
-const ACTIONS = { approve: "approved", edit: "edited (approvals reset)", reject: "rejected", superseded: "card superseded; approvals lapse" };
+const ACTIONS = { approve: "approved", edit: "edited (approvals reset)", reject: "rejected", sent: "released to the outbox", master_accept: "accepted by the master", master_override: "overridden by the master", superseded: "card superseded; approvals lapse" };
 function renderLog() {
   const v = svc && svc.verify;
   $("#logBadge").innerHTML = !svc ? `<span class="chip warn">Demo mode: the log is kept in this browser only</span>`
     : v.ok ? `<span class="chip good">Log chain verified (${v.rows} row${v.rows === 1 ? "" : "s"})</span>` : `<span class="chip bad">Log chain broken at row ${esc(v.broken_at)}: a stored row was changed or removed</span>`;
   const rows = (svc ? svc.rows : localRows).slice().reverse();
   $("#log").innerHTML = `<thead><tr><th>Logged (UTC)</th><th>Replay clock</th><th>Card</th><th>Message</th><th>Action</th><th>By</th></tr></thead><tbody>${rows.length ? rows.map((r) =>
-    `<tr>${[r.utc_time.slice(0, 19).replace("T", " "), clockText(r.replay_time), `${r.card_id}, version ${r.card_version}`, MESSAGES[r.message_id] || "All messages", ACTIONS[r.decision] || r.decision, `${r.approver} (${r.role})`].map((x) => `<td>${esc(x)}</td>`).join("")}</tr>`).join("")
+    `<tr>${[r.utc_time.slice(0, 19).replace("T", " "), clockText(r.replay_time), `${r.card_id}, version ${r.card_version}`, MESSAGES[r.message_id] || "All messages", (ACTIONS[r.decision] || r.decision) + (r.ack ? `: ${r.ack}` : ""), `${r.approver} (${r.role})`].map((x) => `<td>${esc(x)}</td>`).join("")}</tr>`).join("")
     : `<tr><td colspan="6">No actions yet. Every message is awaiting approval.</td></tr>`}</tbody>`;
 }
 $("#whatIf").addEventListener("click", (e) => { if (e.target.id === "showIssued") setState({ ...clone(M.DEFAULTS), ...svc.card.inputs }); });
@@ -515,10 +522,10 @@ $("#msgs").addEventListener("click", async (e) => {
   const m = drafts(lastCard, state).find((x) => x.key === key), st = stateOf(m), draft_text = st.text ?? m.body;
   if (decision === "edit" && !(key in editing)) { editing[key] = draft_text; renderMsgs(lastCard); return; }
   if (decision === "approve" && key in editing) { say("Save your edit first, then approve the new text."); return; }
-  const a = { approver: $("#who").value, role: $("#role").value, decision, draft_text, edit_text: decision === "edit" ? editing[key] : null };
-  const no = refusal(m, st, a, clockText(svc ? svc.clock : M.DECISION_TIME));
+  const a = { approver: $("#who").value, role: $("#role").value, decision, draft_text, edit_text: decision === "edit" ? editing[key] : null, note: decision.startsWith("master_") ? $("#masterNote").value : null };
+  const no = decision === "send" ? releaseRefusal(m, st, clockNow()) : refusal(m, st, a, clockNow());
   if (no) { say(no); return; }
-  try { await record(m, a); } catch (err) { say(err.message); return; }
+  try { await (decision === "send" ? release(m) : record(m, a)); } catch (err) { say(err.message); return; }
   delete editing[key];
   renderMsgs(lastCard);
 });
