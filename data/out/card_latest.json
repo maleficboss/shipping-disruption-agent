@@ -1,0 +1,33 @@
+{
+  "schema": "card/1",
+  "generated_at": "2026-12-16T22:07:58Z",
+  "card_id": "HMZ-FA7D2F0F",
+  "version": 1,
+  "supersedes": null,
+  "reason": "first card",
+  "model_version": "1.0.1 (12 Dec 2026)",
+  "input_hash": "35fc74b2e06feafa37e727c1cf9e039b0143f7d493a1e0ac8ddd2922b697b8fb",
+  "inputs": {},
+  "pick": "Divert to Salalah",
+  "pick_option": "divert",
+  "steps": [
+    {
+      "step": 1,
+      "option": "hold",
+      "text": "Hold position at P2, outside listed waters, for up to 48 h while Salalah confirms berth, reefer plugs and cargo acceptance",
+      "cost_usd": 302876
+    },
+    {
+      "step": 2,
+      "option": "divert",
+      "text": "Divert to Salalah unless a grade A source reports the strait reopened",
+      "cost_usd": 6813931
+    }
+  ],
+  "plan_total_usd": 7116807,
+  "timeline": {
+    "card_issued": "2026-03-01 23:59 UTC",
+    "backup_approver_after": "2026-03-02 01:59 UTC",
+    "decision_deadline": "2026-03-02 05:59 UTC"
+  }
+}

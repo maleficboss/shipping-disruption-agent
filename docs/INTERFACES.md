@@ -160,7 +160,9 @@ Only grade A has `can_alert: true`. `domains` is the allowlist the watcher fetch
 - `inputs`: only the inputs that differ from `DEFAULTS`.
 - `card_id`: `HMZ-` plus the FNV-1a 32-bit hash (upper-case hex) of `JSON.stringify(p)`, where `p = { ...DEFAULTS, ...inputs }`. This is how `web/index.html` already builds it, so the page and the monitor agree.
 - `input_hash`: SHA-256 hex of the same `JSON.stringify(p)` string.
-- A new version is written whenever `input_hash` changes. `supersedes` holds the previous `card_id`, and `reason` names the file or input that changed. Approvals never carry over to a new version.
+- A new version is written whenever `input_hash` changes. `supersedes` holds the previous `card_id`, and `reason` names the input that changed and its file. Approvals never carry over to a new version, and a version number anyone has acted on is never reused.
+- The inputs come from `fleet_state.json` (position, speed, fuel) and from `service/overrides.json`, where the ops desk records facts by hand. That file is one JSON object with any of `port_confirmed`, `salalah_full`, `reefer_confirmed_ports`, `bunker_unavailable_ports`, `fujairah_bunker_fm`, `cso_accepts_high_risk` and `extra_listed_ports`; `{}` means nothing recorded.
+- `pick`, `pick_option` and `plan_total_usd` are `null` when no option passes the gates or the ship is outside the route table.
 
 ## 6. Approval API and log (Usman)
 
@@ -190,7 +192,7 @@ SQLite table `approvals` (file `service/approvals.sqlite`, not committed):
 | `decision` | `approve`, `edit`, `reject`, `master_accept`, `master_override`, `missed_deadline`, `superseded`, `sent`. `sent` means written to the outbox: the MVP sends nothing |
 | `edit_text` | The edited text, if any |
 | `channel` | Email over VSAT, Inmarsat-C, DCSA Port Call, email, portal |
-| `send_result`, `ack` | `send_result` is filled by the outbox. `ack` holds the master's note, if any |
+| `send_result`, `ack` | `send_result` is filled by the outbox. `ack` holds the master's note, if any, or on a `superseded` row the new card and the reason |
 | `prev_hash`, `row_hash` | `row_hash` = SHA-256 of `prev_hash` plus the row's other fields as sorted-key JSON (UTF-8, `", "` and `": "` as separators). The first row's `prev_hash` is 64 zeros |
 
 The outbox holds one folder per card version, `service/outbox/<card_id>_v<version>/`, not committed. Each release writes `<message_id>.txt` (the approved text; its SHA-256 is `draft_hash`) and `<message_id>.json` (who approved it and when). An unedited voyage instruction also gets `master_inmarsat_c.txt`, its short version.

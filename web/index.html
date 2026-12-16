@@ -136,6 +136,7 @@ footer li{margin-bottom:6px}
 </head>
 <body>
 <div class="banner" id="lookahead" hidden>Look-ahead: this card uses JWLA-033, published 3 March 2026, after the decision time. It illustrates a fresh card only and is never a replay input.</div>
+<div class="banner" id="superseded" hidden></div>
 <header class="band sea">
   <div class="wrap">
     <h1>Hormuz decision card</h1>
@@ -467,6 +468,20 @@ async function loadService() {
   const [card, rows, verify, clock] = await Promise.all(["card/latest", "log", "log/verify", "clock"].map((x) => api(x)));
   svc = { card, rows, verify, clock: clock.replay_time };
 }
+// Every 15 s: has the monitor issued a new card, or has someone else acted on this one?
+async function poll() {
+  const { card, rows, verify, clock } = svc;
+  try { await loadService(); } catch { return; }
+  if (svc.card.card_id !== card.card_id || svc.card.version !== card.version) {
+    show("#superseded", `Card superseded by version ${esc(svc.card.version)}: ${esc(svc.card.reason)}. Approvals lapsed.`);
+    editing = {};
+    showIssued();
+  } else if (JSON.stringify([svc.rows.length, svc.verify, svc.clock]) !== JSON.stringify([rows.length, verify, clock])) {
+    const typing = Object.keys(editing).length || (document.activeElement && document.activeElement.id === "masterNote");
+    if (typing) renderLog(); else renderMsgs(lastCard);
+  }
+}
+const showIssued = () => setState({ ...clone(M.DEFAULTS), ...svc.card.inputs });
 const issued = () => !svc || svc.card.card_id === lastCard.id; // with the service running, only its card can be approved
 const cardRows = () => (svc ? svc.rows : localRows).filter((r) => r.card_id === lastCard.id && r.card_version === (svc ? svc.card.version : version));
 const stateOf = (m) => stateFrom(cardRows().filter((r) => r.message_id === m.key));
@@ -514,7 +529,7 @@ function renderLog() {
     `<tr>${[r.utc_time.slice(0, 19).replace("T", " "), clockText(r.replay_time), `${r.card_id}, version ${r.card_version}`, MESSAGES[r.message_id] || "All messages", (ACTIONS[r.decision] || r.decision) + (r.ack ? `: ${r.ack}` : ""), `${r.approver} (${r.role})`].map((x) => `<td>${esc(x)}</td>`).join("")}</tr>`).join("")
     : `<tr><td colspan="6">No actions yet. Every message is awaiting approval.</td></tr>`}</tbody>`;
 }
-$("#whatIf").addEventListener("click", (e) => { if (e.target.id === "showIssued") setState({ ...clone(M.DEFAULTS), ...svc.card.inputs }); });
+$("#whatIf").addEventListener("click", (e) => { if (e.target.id === "showIssued") showIssued(); });
 $("#msgs").addEventListener("input", (e) => { const art = e.target.closest(".msg"); if (art && art.dataset.key in editing) editing[art.dataset.key] = e.target.value; });
 $("#msgs").addEventListener("click", async (e) => {
   const b = e.target.closest("button"); if (!b) return;
@@ -625,7 +640,7 @@ function render() {
   $("#posLabel").textContent = place ? place.label : ship() ? shipPlace(ship()) : "an unknown position";
   const atDefaults = JSON.stringify(state) === JSON.stringify(M.DEFAULTS);
   $("#chips").innerHTML = [
-    `<span class="chip">Card ${esc(card.id)}</span>`,
+    `<span class="chip">Card ${esc(card.id)}${svc && issued() ? `, version ${esc(svc.card.version)}` : ""}</span>`,
     `<span class="chip warn">Decision due ${esc(card.timeline.decision_deadline)}; backup approver from ${esc(card.timeline.backup_approver_after)}</span>`,
     `<span class="chip">Model ${esc(card.model_version)}</span>`,
     `<span class="chip ${shaOk === true ? "good" : shaOk === false ? "bad" : ""}">card_model.js SHA-256 ${shaOk === true ? "matches the doc" : shaOk === false ? "does not match the doc" : "checking"}</span>`,
@@ -742,6 +757,7 @@ Promise.all([loadData("../data/out/"), findService]).then(([d]) => {
   data = d;
   applyShipReport();
   if (svc && !undo.length) state = { ...clone(M.DEFAULTS), ...svc.card.inputs };
+  if (svc) setInterval(poll, 15000);
   render();
 });
 

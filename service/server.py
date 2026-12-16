@@ -15,7 +15,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import outbox
-from approval_log import ApprovalLog, Refused, sha256
+from approval_log import ApprovalLog, Refused, lapsed, sha256
 
 SERVICE = Path(__file__).resolve().parent
 ROOT = SERVICE.parent
@@ -67,10 +67,10 @@ class Desk:
         now = self.current()
         if (body.get("card_id"), body.get("card_version")) != (now["card_id"], now["version"]):
             raise Refused(f"Only the current card can be acted on: {now['card_id']} version {now['version']}.")
-        rows = [r for r in self.log.rows(conn) if (r["card_id"], r["card_version"]) == (now["card_id"], now["version"])]
-        if any(r["decision"] == "superseded" for r in rows):
-            raise Refused(f"{now['card_id']} version {now['version']} was superseded. Run the monitor to issue the next version.")
-        return now, rows
+        rows = self.log.rows(conn)
+        if lapsed(rows, now["card_id"], now["version"]):
+            raise Refused(f"{now['card_id']} version {now['version']} has lapsed. Run service/monitor.py to issue the next version.")
+        return now, [r for r in rows if (r["card_id"], r["card_version"]) == (now["card_id"], now["version"])]
 
     def decide(self, body: dict) -> dict:
         """Checks one decision against the rules and stores it. Returns the stored row."""

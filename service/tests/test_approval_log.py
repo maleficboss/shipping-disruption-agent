@@ -113,7 +113,7 @@ class ServiceTest(DeskCase):
         log = self.server.RequestHandlerClass.desk.log
         with log.transaction() as conn:
             log.append(conn, card_id=self.card["card_id"], card_version=1, approver="monitor", role="system", decision="superseded")
-        self.refused(self.decide("Ada", "Duty ops manager"), "was superseded")
+        self.refused(self.decide("Ada", "Duty ops manager"), "has lapsed")
 
     def test_only_local_json_requests_and_shared_folders(self):
         self.assertEqual(self.call("/api/decision", {}, {"Content-Type": "text/plain"})[0], 400)

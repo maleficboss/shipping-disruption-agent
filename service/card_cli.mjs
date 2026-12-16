@@ -7,17 +7,18 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { computeCardSafe } from "../model/card_guard.js";
-import { DEFAULTS } from "../model/card_model.js";
+import { DEFAULTS, PORTS } from "../model/card_model.js";
 import { canonical, cardIdOf, clockText, drafts, MODEL_SPEEDS, refusal, releaseRefusal, stateFrom } from "../web/drafts.js";
 
-// The service takes inputs from outside, so a misspelt name or a wrong type must stop here, not give a wrong card.
+// The service takes inputs from outside, so a misspelt name or port, or a wrong type, must stop here, not give a wrong card.
 function problemWith(inputs) {
   if (inputs === null || typeof inputs !== "object" || Array.isArray(inputs)) return "inputs must be an object";
   for (const [k, v] of Object.entries(inputs)) {
     if (!Object.hasOwn(DEFAULTS, k)) return `unknown input: ${k}`;
     const d = DEFAULTS[k];
     const ok = k === "position" ? v === null || typeof v === "string" : k === "speed_kn" ? MODEL_SPEEDS.includes(v)
-      : Array.isArray(d) ? Array.isArray(v) && v.every((x) => typeof x === "string") : typeof d === "number" ? Number.isFinite(v) : typeof v === typeof d;
+      : Array.isArray(d) ? Array.isArray(v) && v.every((x) => Object.hasOwn(PORTS, x)) // every list input is a list of ports
+       : typeof d === "number" ? Number.isFinite(v) : typeof v === typeof d;
     if (!ok) return `${k} can't be ${JSON.stringify(v)}`;
   }
   return null;

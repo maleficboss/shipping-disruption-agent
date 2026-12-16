@@ -41,6 +41,11 @@ def row_hash(row: dict) -> str:
     return sha256(row["prev_hash"] + json.dumps(fields, sort_keys=True, ensure_ascii=False))
 
 
+def lapsed(rows: list[dict], card_id: str, version: int) -> bool:
+    """True if this card version was superseded, or a later version is already in the log."""
+    return any((r["card_version"] or 0) > version or (r["decision"] == "superseded" and (r["card_id"], r["card_version"]) == (card_id, version)) for r in rows)
+
+
 class ApprovalLog:
     def __init__(self, path: Path | str):
         self.path = str(path)
