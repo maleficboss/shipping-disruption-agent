@@ -9,12 +9,14 @@ Run these from the repo root, each in its own terminal, then open http://localho
 
 To record a fact, such as Salalah confirming, put it in `service/overrides.json` (for example `{"port_confirmed": true}`). The monitor issues a new card version within 10 seconds and the page shows it within another 15.
 
+To load a ship's report, run `python3 service/noon_report.py report.txt` (without a file name it reads the sample).
+
 The server answers only on this computer. Names are typed, not logged in, so the log shows who someone said they were.
 
 To start again after a rehearsal, stop both programs and run:
 
     rm -rf service/approvals.sqlite service/outbox
-    git checkout -- data/out/card_latest.json service/overrides.json
+    git checkout -- data/out/card_latest.json data/out/fleet_state.json service/overrides.json
 
 | File | Job |
 |---|---|
@@ -24,4 +26,4 @@ To start again after a rehearsal, stop both programs and run:
 | `monitor.py` | Re-computes the card when an input file changes and issues a new card version; earlier approvals lapse |
 | `overrides.json` | Facts the ops desk records by hand, read by the monitor |
 | `card_cli.mjs` | Runs the card model, the drafts and the approval rules for the Python code, so each is written once |
-| `noon_report.py` | Parses a ship's noon report into `data/out/fleet_state.json` |
+| `noon_report.py` | Reads a ship's noon or special position report into `data/out/fleet_state.json`; flags anything missing |

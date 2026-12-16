@@ -119,22 +119,23 @@ Only grade A has `can_alert: true`. `domains` is the allowlist the watcher fetch
   "ships": [
     {
       "ship": "MV Scenario Express",
-      "report_type": "noon report",
-      "report_time_utc": "2026-03-01T08:00:00Z",
+      "report_type": "special position report",
+      "report_time_utc": "2026-03-01T23:59:00Z",
       "lat": 20.0, "lon": 62.0,
       "position": "P2",
       "position_match_nm": 0.0,
       "speed_kn": 14,
       "rob_t": 600,
-      "age_hours_at_decision": 15.98,
+      "age_hours_at_decision": 0.0,
       "stale": false,
+      "flags": [],
       "source_file": "service/tests/fixtures/noon_report_sample.txt"
     }
   ]
 }
 ```
 
-`position` is the nearest named position the model knows (`P1`, `P2`, `H1`); if the reported point is more than 30 nm from all of them (assumed limit), `position` is `null`, the card escalates, and the page says the ship is outside the route table. `position`, `speed_kn` and `rob_t` feed the model inputs of the same names. A report older than 24 hours at the decision time is `stale` and shown amber.
+`position` is the nearest named position the model knows (`P1`, `P2`, `H1`); if the reported point is more than 30 nm from all of them (assumed limit), `position` is `null`, the card escalates, and the page says the ship is outside the route table. `position`, `speed_kn` and `rob_t` feed the model inputs of the same names. A report older than 24 hours at the decision time is `stale` and shown amber. `report_type` is `noon report` or `special position report`; the sample is a special one, because 23:59 UTC is 03:59 ship's time at P2. A line that is missing, unreadable or given twice leaves its value `null` and adds a text to `flags`; the page and the monitor don't use a report with flags.
 
 ## 5. `data/out/card_latest.json` (Usman)
 

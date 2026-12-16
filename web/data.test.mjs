@@ -45,6 +45,7 @@ await test("look-ahead is refused: events, port status and ship report after the
   assert.match(problemWith("events", events({ events: [event("T19", "A", "JMIC", "2026-03-02")], alert: null })), /T19 .*after the decision time/);
   assert.match(problemWith("ports", port({ status: { first_public: "2026-03-02" } })), /Salalah.*after the decision time/);
   assert.match(problemWith("fleet", ship({ report_time_utc: "2026-03-02T08:00:00Z" })), /after the decision time/);
+  assert.match(problemWith("fleet", ship({ flags: ["POSITION: missing"] })), /incomplete \(POSITION: missing\)/);
 });
 
 await test("an alert needs a grade A trigger and a grade A or B source from another publisher", () => {

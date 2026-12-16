@@ -97,6 +97,8 @@ class MonitorTest(DeskCase):
         self.facts.unlink()
         with self.assertRaisesRegex(Problem, "look-ahead"):
             self.report(report_time_utc="2026-03-02T08:00:00Z")
+        with self.assertRaisesRegex(Problem, "ROB VLSFO: missing"):
+            self.report(rob_t=None, flags=["ROB VLSFO: missing"])
         self.assertEqual(self.latest.read_bytes(), before)
         self.assertEqual(self.call("/api/log")[1], [])
 

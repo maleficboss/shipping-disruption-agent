@@ -348,7 +348,7 @@ function buildFields() {
   const f = NUM.map(([title, rows]) => `<fieldset><legend>${esc(title)}</legend>${rows.map(([k, label, unit, step]) =>
     `<div class="field"><label for="in-${k}">${esc(label)}<small>${esc(unit)} · ${esc(statusOf(k))}</small></label><input type="number" id="in-${k}" data-k="${k}" step="${step}" title="${esc(srcOf(k))}"></div>`).join("")}</fieldset>`);
   f.splice(1, 0, `<fieldset><legend>Position and speed</legend>
-    <div class="field"><label for="in-position">Position<small>scenario</small></label><select id="in-position" data-k="position"><option value="P2">P2, outside listed waters</option><option value="P1">P1, inside listed waters</option></select></div>
+    <div class="field"><label for="in-position">Position<small>scenario</small></label><select id="in-position" data-k="position"><option value="P2">P2, outside listed waters</option><option value="P1">P1, inside listed waters</option><option value="H1">H1, holding area off Ras al Hadd</option></select></div>
     <div class="field"><label for="in-speed_kn">Speed<small>knots · scenario</small></label><select id="in-speed_kn" data-k="speed_kn"><option value="14">14 kn service</option><option value="18">18 kn</option></select></div></fieldset>`);
   f.push(`<fieldset><legend>Switches and edge cases</legend>${SWITCHES.map(([k, l]) => `<label class="chk"><input type="checkbox" id="in-${k}" data-k="${k}"><span>${esc(l)}</span></label>`).join("")}
     <label class="chk"><input type="checkbox" id="in-duqm-nofuel"><span>Duqm has no fuel (refuel elsewhere)</span></label>

@@ -53,6 +53,7 @@ const CHECKS = {
   fleet(d) {
     const s = Array.isArray(d.ships) ? d.ships[0] : null;
     if (!s) return "it holds no ships";
+    if (s.flags && s.flags.length) return `the ship report is incomplete (${s.flags.join("; ")})`;
     if (!isDate(s.report_time_utc)) return "the ship report has no time";
     if (Date.parse(s.report_time_utc) > Date.parse(DECISION_TIME)) return "the ship report is dated after the decision time";
     if (!Number.isFinite(s.rob_t)) return "the ship report has no fuel on board";

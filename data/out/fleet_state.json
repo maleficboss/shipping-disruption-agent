@@ -1,0 +1,21 @@
+{
+  "schema": "fleet/1",
+  "generated_at": "2026-12-16T22:20:09Z",
+  "ships": [
+    {
+      "ship": "MV Scenario Express",
+      "report_type": "special position report",
+      "report_time_utc": "2026-03-01T23:59:00Z",
+      "lat": 20.0,
+      "lon": 62.0,
+      "position": "P2",
+      "position_match_nm": 0.0,
+      "speed_kn": 14,
+      "rob_t": 600,
+      "age_hours_at_decision": 0.0,
+      "stale": false,
+      "flags": [],
+      "source_file": "service/tests/fixtures/noon_report_sample.txt"
+    }
+  ]
+}

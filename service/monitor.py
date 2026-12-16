@@ -52,6 +52,8 @@ class Monitor:
         if self.fleet.exists():
             try:
                 ship = read_json(self.fleet)["ships"][0]
+                if ship.get("flags"):
+                    raise Problem(f"{self.fleet.name}: the ship's report is incomplete ({'; '.join(ship['flags'])})")
                 reported = ship["report_time_utc"]
                 inputs = {"position": ship["position"], "rob_t": ship["rob_t"]}
                 if ship["speed_kn"] in SPEEDS:
