@@ -127,10 +127,36 @@ input[type=number]{text-align:right}
 .banner{background:var(--crit);color:#fff;padding:12px max(5vw,16px);font-weight:700}
 .banner[hidden]{display:none}
 .lede{font-size:18px}
+.paper{display:none}
 footer{font-size:15px}
 footer li{margin-bottom:6px}
 @media(prefers-reduced-motion:no-preference){.fill{transition:width .25s}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}.field{grid-template-columns:minmax(0,1fr) 7em}}
+</style>
+<style media="print">
+/* The card on paper (A4): what was recommended, what was approved and by whom. Inputs, costs and buttons stay on screen. */
+@page{size:A4;margin:12mm}
+:root{color-scheme:light!important}
+body{font-size:10.5px;line-height:1.4;background:none}
+nav,button,#inputs,#costs,#sensitivity,#score,#about,figure,#bars,.msg textarea,.short,#sayClock,#masterNote{display:none!important}
+h3:has(+#bars),.acts:has(>#who)>:not(#logBadge){display:none}
+p{max-width:none}
+.band{padding:0 0 14px;background:none}
+#options,#messages{break-before:page}
+.top{display:block}
+h1{font-size:24px}h2{font-size:16px}h3{font-size:12px}.lede,.big{font-size:14px}.big{font-size:20px}
+.meta,.kv,.note,.why,.status,.opt .sub,.opt dl,.tl div,.tl b,.chip,.tag,.tier,table,th{font-size:10px}
+.tl{grid-template-columns:repeat(6,1fr)}
+.opts{grid-template-columns:repeat(3,1fr);gap:8px}
+.rec,.opt,.msg,.alertbox{padding:8px 10px}
+.rec,.opt,.msg,.alertbox,tr,.tl,.src li{break-inside:avoid}
+h2,h3{break-after:avoid}
+thead{display:table-header-group}
+[id^=say-]{font-weight:700;color:var(--ink)}
+.banner{background:none;color:var(--crit);border:1.5px solid var(--crit);padding:6px 10px;margin-bottom:8px}
+.grade{background:none!important;color:var(--ink);border:1px solid var(--ink);box-shadow:none}
+td,th{padding:3px 5px}
+.paper{display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0;border-left:2px solid var(--line);padding-left:8px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -539,7 +565,7 @@ function renderMsgs(card) {
   $("#msgs").innerHTML = card.options.length ? drafts(card, state).map((m) => { const st = stateOf(m); const [cls, txt] = msgStatus(m, st); const typing = m.key in editing; const fixed = off || (st.sent ? "disabled" : "");
     return `<article class="msg ${cls}" data-key="${m.key}"><header><h3>${esc(m.title)}</h3><span class="note">To ${esc(m.to)}</span></header>
       <div class="note">Channel: ${esc(m.channel)} · Approver: ${esc(needsText(m))} · Backup: ${esc(m.backup)} · Deadline: ${esc(m.deadline)}</div>
-      <textarea aria-label="Draft to ${esc(m.to)}" ${typing ? "" : "readonly"}>${esc(typing ? editing[m.key] : st.text ?? m.body)}</textarea>${m.short ? shortForm(m, st) : ""}
+      <textarea aria-label="Draft to ${esc(m.to)}" ${typing ? "" : "readonly"}>${esc(typing ? editing[m.key] : st.text ?? m.body)}</textarea><div class="paper">${esc(st.text ?? m.body)}</div>${m.short ? shortForm(m, st) : ""}
       <div class="acts"><button class="primary" data-a="approve" ${fixed}>Approve</button><button data-a="edit" ${fixed}>${typing ? "Save edit" : "Edit"}</button><button data-a="reject" ${fixed}>Reject</button>${svc ? `<button data-a="send" ${fixed || (releaseRefusal(m, st, now) ? "disabled" : "")}>Release to outbox</button>` : ""}<span class="note" id="say-${m.key}" aria-live="polite">${esc(txt)}${!svc && cls === "approved" ? ". Logged; nothing is sent from this demo." : ""}</span></div>${m.key === "master" && st.sent ? masterAnswer(off) : ""}</article>`; }).join("")
     : "<p>No messages are drafted, because there is no plan to send.</p>";
   renderLog();

@@ -11,6 +11,8 @@ To record a fact, such as Salalah confirming, put it in `service/overrides.json`
 
 To load a ship's report, run `python3 service/noon_report.py report.txt` (without a file name it reads the sample).
 
+To keep a paper copy of the card, its messages and the log, print the page (Ctrl+P).
+
 The server answers only on this computer. Names are typed, not logged in, so the log shows who someone said they were.
 
 To start again after a rehearsal, stop both programs and run:
