@@ -60,6 +60,7 @@ figcaption{font-size:14px;color:var(--muted);margin-top:6px}
 .grade.U{background:var(--bg);color:var(--brown);box-shadow:inset 0 0 0 1.5px var(--brown)}
 .tag{display:inline-block;border:1.5px solid var(--brown);color:var(--brown);border-radius:6px;padding:0 7px;font-size:13px;font-weight:700}
 .escalate :is(#options,#ports,#costs,#sensitivity,#score,figure),.escalate nav a:is([href='#options'],[href='#ports'],[href='#costs'],[href='#sensitivity'],[href='#score']){display:none}
+.short{margin:8px 0}.short summary{cursor:pointer}
 .alertbox{border:2px solid var(--crit);border-radius:10px;padding:14px 18px;margin-bottom:18px;background:var(--bg)}
 .alertbox.quiet{border-color:var(--line)}
 .alertbox p{margin:0 0 .5em}
@@ -290,16 +291,13 @@ import * as M from "../model/card_model.js";
 import { computeCardSafe } from "../model/card_guard.js";
 import { goldenSummary } from "../model/golden_summary.js";
 import { fallbackNote, labelOf, links, loadData } from "./data.js";
+import { cardIdOf, decide, drafts, fmt, msgStatus, needsText, neg, newState, t1, usd } from "./drafts.js";
 {
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const fmt = (x, d = 0) => Number(x).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
-const neg = (x) => (x < 0 ? "−" : "");
-const usd = (x) => neg(x) + "USD " + fmt(Math.abs(x));
 const m2 = (x) => neg(x) + fmt(Math.abs(x) / 1e6, 2);
 const rng = (a, b) => (a === b ? m2(a) : m2(a) + " to " + m2(b));
 const sd = (x) => (x > 0 ? "+" : neg(x)) + fmt(Math.abs(x), 2);
-const t1 = (x) => neg(x) + fmt(Math.abs(x), 1);
 const MODEL_SHA = "659356e060a3a62b611ade0847ed9c6e14d9371812e83797c3c3b9ed3b55bb23";
 const ORDER = ["continue", "hold", "divert", "reroute", "turn_back"];
 const NAMES = { continue: "Continue", hold: "Hold", divert: "Divert", reroute: "Reroute", turn_back: "Turn back" };
@@ -451,75 +449,33 @@ let lastCard = null;
 const ro = new ResizeObserver(() => { if (lastCard && lastCard.options.length) drawMap(lastCard); });
 ro.observe($("#map"));
 
-// ---------- card id ----------
-function fnv(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, "0"); }
-
 // ---------- messages ----------
-function drafts(card) {
-  const p = state, pick = card.options.find((o) => o.label === card.pick) || null;
-  const id = card.id, tl = card.timeline, pf = card.plan_fuel;
-  const steps = card.steps.map((s) => `Step ${s.step}: ${s.text}.`).join("\n   ");
-  const boxes = p.n20 + p.n40 + p.nReefer;
-  const sit = "JMIC Update 001 (grade A, 1 Mar 2026) raises the regional threat to CRITICAL after attacks on merchant ships in the Gulf of Oman, the Musandam approaches and UAE waters. Iran reportedly bans Hormuz transit (JMIC Advisory Note 001-26, 28 Feb). Steamship Mutual L.478: Gulf war cover cancelled 72 h after 00:00 GMT 1 Mar.";
-  const ops = ["Duty ops manager", "Head of network ops"];
-  const out = [];
-  const listedPick = pick && pick.risk.tier === "High";
-  out.push({ key: "master", title: "Voyage instruction", to: "Master, MV Scenario Express", channel: "Email over VSAT; Inmarsat-C text if VSAT is down",
-    needs: listedPick ? [ops, ["CSO"]] : [ops], backup: `Head of network ops from ${tl.backup_approver_after}`,
-    body: `CARD ${id}   ISSUED ${tl.card_issued}\n1. SITUATION: ${sit}\n2. INSTRUCTION:\n   ${pick ? steps : "Hold position outside listed waters. No option passes the safety, fuel and port checks; the CSO and the master will be consulted and a further instruction follows."}\n3. ${listedPick ? `Entry to listed waters for ${pick.dest} is approved by the CSO. Report before entering.` : "Do not enter waters west of the line Ras al Hadd to the Iran-Pakistan border (JWLA-032 listed area) without a further approved instruction."}\n4. FUEL: ${pf ? `plan need ${t1(pf.need_t)} t, ${t1(pf.margin_t)} t above the ${fmt(p.reserve_t)} t reserve${pf.refuel ? `; refuel at ${pf.refuel} before the reserve is reached` : ""}` : "confirm fuel on board now"}. Chief engineer to confirm fuel on board in the next noon report.\n5. Expect GNSS and AIS interference (UKMTO Advisory 003-26). Report position by Inmarsat-C if VSAT fails.\n6. Nothing in this instruction limits the master's authority under SOLAS V/34-1.\nAcknowledge receipt.` });
-  if (pick && ["divert", "reroute", "turn_back"].includes(pick.option)) {
-    out.push({ key: "port", title: "Berth and cargo request", to: `${pick.dest} port agent`, channel: "DCSA Port Call where accepted, else email; pre-arrival data through the national Maritime Single Window", needs: [ops], backup: "Head of network ops",
-      body: `CARD ${id}\nMV Scenario Express, 6,500 TEU, draught 14.0 m, Liberia flag.\nRequest an unplanned call at ${pick.dest}. ETA about ${tl.eta_pick}.\nCargo to discharge: ${fmt(boxes)} boxes (${fmt(p.n20)} x 20 ft, ${fmt(p.n40)} x 40 ft dry, ${fmt(p.nReefer)} x 40 ft reefer), ${fmt(card.derived.teu)} TEU.\nReefer plugs needed: ${fmt(p.nReefer)}. Dangerous goods: ${fmt(p.nDG)} boxes of IMDG classes 3, 8 and 9, including ${fmt(p.nDGclass1)} of class 1.4S.\nPlease confirm berth window, reefer plugs, DG acceptance, yard space and bunker availability${tl.hold_until ? ` by ${tl.hold_until}` : ""}.` });
-  }
-  out.push({ key: "ja", title: pick && pick.option === "hold" ? "Delay notice" : "Call cancellation", to: "Jebel Ali terminal and agent", channel: "DCSA Port Call or email", needs: [ops], backup: "Head of network ops",
-    body: `CARD ${id}\nMV Scenario Express, original ETA Jebel Ali ${tl.original_eta_jebel_ali}.\n${pick && pick.option !== "hold" && pick.option !== "continue" ? `The call is cancelled. Cargo will be discharged at ${pick.dest}${p.eov_invoked ? " under End of Voyage" : ""} and moved on by road.` : `The ship is holding outside the listed area until the strait reopens (planning horizon ${fmt(p.closure_days)} days). New ETA to follow.`}` });
-  const eov = pick && ["divert", "reroute", "turn_back"].includes(pick.option) && p.eov_invoked;
-  const L = pick ? pick.cost.lines : {};
-  out.push({ key: "cargo", title: eov ? "End of Voyage notice" : "Delay notice", to: "Cargo owners and forwarders on this sailing", channel: "Email and customer portal; DCSA Track & Trace event where subscribed",
-    needs: eov ? [ops, ["Commercial or legal"]] : [ops], backup: "Head of network ops",
-    body: eov ? `CARD ${id}\nUnder the war clause of the bill of lading, the voyage of MV Scenario Express will end at ${pick.dest}. Cargo will be available there from about ${tl.eta_pick}.\nOnward transport, storage and handling are for the cargo's account. Estimates for the whole sailing (assumed rates): ${L.trucking ? `trucking ${usd(L.trucking.usd)}, ` : ""}${L.handling ? `handling ${usd(L.handling.usd)}, ` : ""}storage ${usd((L.storage || { usd: 0 }).usd)}, reefer power ${usd((L.reefer_power || { usd: 0 }).usd)}${L.relay ? `, relay ${usd(L.relay.usd)}` : ""}.\nReefer and DG cargo owners: please confirm onward arrangements by ${tl.decision_deadline}.` :
-      `CARD ${id}\nMV Scenario Express is ${pick && pick.option === "hold" ? `holding outside the listed area until the strait reopens (planning horizon ${fmt(p.closure_days)} days)` : pick ? `proceeding as follows: ${pick.label}` : "holding outside the listed area while options are reviewed"}. We will update you within 24 hours.` });
-  out.push({ key: "ins", title: "Route change notice", to: "War-risk underwriters and P&I club, via broker", channel: "Email", needs: [["CSO", "Duty ops manager"]], backup: "Duty ops manager",
-    body: `CARD ${id}\nMV Scenario Express, Liberia flag, no US, UK or Israeli links${p.links_us_uk_il ? " (CORRECTION: links reported; see card)" : ""}. Position ${M.POSITIONS[p.position].label} at ${tl.card_issued}.\nPlan: ${card.steps.map((s) => s.text).join("; then ")}.\n${pick && pick.cost.war_risk.blocks ? `The plan enters JWC-listed waters: please quote additional premium for ${pick.cost.war_risk.blocks} x 7 days.` : "The plan stays outside JWC-listed waters until the strait reopens."}` });
-  out.push({ key: "ukmto", title: "Position report (the master sends)", to: "UKMTO", channel: "Master's own report", needs: [["Master"]], backup: "None: the master sends",
-    body: `MV Scenario Express. Position ${M.POSITIONS[p.position].label} at ${tl.card_issued}. ${pick ? `Intention: ${card.steps.map((s) => s.text).join("; then ")}.` : "Holding outside the listed area."} Speed ${p.speed_kn} kn.` });
-  return out;
-}
-function needsText(m) { return m.needs.map((g) => g.join(" or ")).join(" + "); }
-function msgStatus(m, st) {
-  if (st.rejected) return ["rejected", `Rejected by ${st.rejected}`];
-  const done = m.needs.every((g) => g.some((r) => st.by.includes(r)));
-  if (done) return ["approved", `Approved by ${st.by.join(" and ")}. Logged; nothing is sent from this demo.`];
-  if (st.by.length) return ["", `Approved by ${st.by.join(", ")}; still needs ${m.needs.filter((g) => !g.some((r) => st.by.includes(r))).map((g) => g.join(" or ")).join(" + ")}`];
-  return ["", `Awaiting ${needsText(m)}`];
-}
 function stamp() { const d = new Date(); return d.toISOString().slice(0, 10) + " " + d.toISOString().slice(11, 19) + " UTC"; }
 function renderMsgs(card) {
-  const list = drafts(card);
-  for (const m of list) if (!msgState[m.key]) msgState[m.key] = { by: [], rejected: null, text: null, editing: false };
+  const list = drafts(card, state);
+  for (const m of list) msgState[m.key] ||= newState();
   $("#msgs").innerHTML = list.map((m) => { const st = msgState[m.key]; const [cls, txt] = msgStatus(m, st);
     return `<article class="msg ${cls}" data-key="${m.key}"><header><h3>${esc(m.title)}</h3><span class="note">To ${esc(m.to)}</span></header>
       <div class="note">Channel: ${esc(m.channel)} · Approver: ${esc(needsText(m))} · Backup: ${esc(m.backup)} · Deadline: ${esc(card.timeline.decision_deadline)}</div>
-      <textarea aria-label="Draft to ${esc(m.to)}" ${st.editing ? "" : "readonly"} id="tx-${m.key}">${esc(st.text ?? m.body)}</textarea>
+      <textarea aria-label="Draft to ${esc(m.to)}" ${st.editing ? "" : "readonly"} id="tx-${m.key}">${esc(st.text ?? m.body)}</textarea>${m.short ? shortForm(m, st) : ""}
       <div class="acts"><button class="primary" data-a="approve">Approve</button><button data-a="edit">${st.editing ? "Save edit" : "Edit"}</button><button data-a="reject">Reject</button><span class="note" aria-live="polite">${esc(txt)}</span></div></article>`; }).join("");
   renderLog();
 }
+const shortForm = (m, st) => (st.text === null
+  ? `<details class="short"><summary>Short version for Inmarsat-C, used if VSAT is down (${m.short.length} characters)</summary><pre>${esc(m.short)}</pre></details>`
+  : `<p class="note">The instruction was edited, so the short Inmarsat-C version no longer matches it and is not used.</p>`);
 function renderLog() {
   $("#log").innerHTML = `<thead><tr><th>Logged (UTC, your clock)</th><th>Card</th><th>Message</th><th>Action</th><th>By</th></tr></thead><tbody>${log.length ? log.slice().reverse().map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join("") : `<tr><td colspan="5">No actions yet. The card opened at ${esc(lastCard ? lastCard.timeline.card_issued : "")} with every message awaiting approval.</td></tr>`}</tbody>`;
 }
 $("#msgs").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
   const art = b.closest(".msg"); const key = art.dataset.key; const st = msgState[key];
-  const m = drafts(lastCard).find((x) => x.key === key); const role = $("#role").value;
-  if (b.dataset.a === "approve") {
-    if (st.rejected) { st.rejected = null; }
-    if (!m.needs.some((g) => g.includes(role))) { art.querySelector(".acts .note").textContent = `${role} cannot approve this. It needs ${needsText(m)}.`; return; }
-    if (!st.by.includes(role)) st.by.push(role);
-    log.push([stamp(), lastCard.id, m.title, "approved", role]);
-  } else if (b.dataset.a === "edit") {
-    if (st.editing) { st.text = $("#tx-" + key).value; st.editing = false; st.by = []; log.push([stamp(), lastCard.id, m.title, "edited (approvals reset)", role]); }
-    else st.editing = true;
-  } else if (b.dataset.a === "reject") { st.rejected = role; st.by = []; log.push([stamp(), lastCard.id, m.title, "rejected", role]); }
+  const m = drafts(lastCard, state).find((x) => x.key === key); const role = $("#role").value; const action = b.dataset.a;
+  if (action === "edit" && !st.editing) { st.editing = true; renderMsgs(lastCard); return; }
+  const r = decide(m, st, role, action, action === "edit" ? $("#tx-" + key).value : null);
+  if (r.refused) { art.querySelector(".acts .note").textContent = r.refused; return; }
+  msgState[key] = { ...r.st, editing: false };
+  log.push([stamp(), lastCard.id, m.title, { approve: "approved", edit: "edited (approvals reset)", reject: "rejected" }[action], role]);
   renderMsgs(lastCard);
 });
 
@@ -606,7 +562,7 @@ function renderEscalation(card) {
 // ---------- render ----------
 function render() {
   const card = computeCardSafe(state);
-  card.id = "HMZ-" + fnv(JSON.stringify(state)).toUpperCase();
+  card.id = cardIdOf(state);
   if (cardVersion && cardVersion !== card.id) {
     if (Object.values(msgState).some((s) => s.by.length || s.rejected || s.text)) log.push([stamp(), card.id, "All messages", `card ${cardVersion} superseded; approvals lapse`, "system"]);
     msgState = {};
