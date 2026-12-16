@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { computeCardSafe } from "../model/card_guard.js";
 import { DEFAULTS } from "../model/card_model.js";
-import { cardIdOf, drafts, fmt, msgStatus, refusal, SHORT_LIMIT, shortInstruction, stateFrom, t1 } from "./drafts.js";
+import { cardIdOf, drafts, fmt, missedDeadlineText, msgStatus, refusal, SHORT_LIMIT, shortInstruction, stateFrom, t1 } from "./drafts.js";
 
 let passed = 0;
 const test = (name, fn) => { fn(); passed += 1; console.log("ok  " + name); };
@@ -64,6 +64,13 @@ test("the Jebel Ali message is titled a cancellation only when its text cancels 
   const m = list.find((x) => x.key === "ja");
   assert.equal(m.title === "Call cancellation", m.body.includes("The call is cancelled"), name);
 }));
+
+test("the missed-deadline text calls the position safe only outside listed waters", () => {
+  const text = (position) => { const p = { ...DEFAULTS, position }; return missedDeadlineText(computeCardSafe(p), p); };
+  assert.match(text("P2"), /deadline \(2026-03-02 05:59 UTC\): nothing was sent to the ship\. The ship keeps its safe position outside listed waters/);
+  assert.match(text("P1"), /inside listed waters, so the master decides/);
+  assert.match(text(null), /outside the route table, so the master decides/);
+});
 
 test("a ship outside the route table gets no messages", () => assert.deepEqual(make({ position: null }).list, []));
 

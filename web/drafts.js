@@ -123,6 +123,15 @@ export function releaseRefusal(m, st, now) {
   return now >= m.deadline ? `The decision deadline (${m.deadline}) has passed, so nothing can be released. The replay clock is at ${now}.` : null;
 }
 
+// What the page says once the deadline passes with no voyage instruction out (design doc B7). p: the card's inputs.
+export function missedDeadlineText(card, p) {
+  const at = POSITIONS[p.position];
+  const ship = !at ? "The ship is outside the route table, so the master decides where to wait."
+    : at.inListed ? "The ship is inside listed waters, so the master decides what is safest (SOLAS V/34-1)."
+      : "The ship keeps its safe position outside listed waters, under the master's authority.";
+  return `No voyage instruction went out by the deadline (${card.timeline.decision_deadline}): nothing was sent to the ship. ${ship} CSO alerted here, on this page only.`;
+}
+
 export function msgStatus(m, st) {
   if (st.rejected) return ["rejected", `Rejected by ${person(st.rejected)}`];
   const left = missing(m, st);

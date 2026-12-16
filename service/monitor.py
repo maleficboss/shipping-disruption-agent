@@ -97,6 +97,7 @@ class Monitor:
             new = {**card, "version": version, "supersedes": old["card_id"], "reason": self.reason(old["inputs"], card["inputs"])}
             self.log.append(conn, card_id=old["card_id"], card_version=old["version"], model_version=old["model_version"], input_hash=old["input_hash"],
                             approver="monitor", role="system", decision="superseded", ack=f"replaced by {new['card_id']} version {version}: {new['reason']}")
+            self.log.note_missed_deadline(conn, new)  # the model fixes the deadline, so a card issued after it is already late
             self.write(new)
             return new
 

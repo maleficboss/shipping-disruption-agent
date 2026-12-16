@@ -137,6 +137,7 @@ footer li{margin-bottom:6px}
 <body>
 <div class="banner" id="lookahead" hidden>Look-ahead: this card uses JWLA-033, published 3 March 2026, after the decision time. It illustrates a fresh card only and is never a replay input.</div>
 <div class="banner" id="superseded" hidden></div>
+<div class="banner" id="missed" hidden></div>
 <header class="band sea">
   <div class="wrap">
     <h1>Hormuz decision card</h1>
@@ -248,6 +249,7 @@ break_even    = pick total / (hire + burn_hold × price + carrying per day)</pre
     <h2>Messages awaiting approval</h2>
     <p>The agent drafts; people decide. Nothing is sent from here. With the approval service running, a fully approved message can be written to an outbox folder on this computer; on the public page it is only logged.</p>
     <div class="acts" style="margin-bottom:16px"><label for="who" style="font-weight:700">Your name</label><input id="who" autocomplete="name" style="width:200px"><label for="role" style="font-weight:700">Acting as</label><select id="role" style="width:auto"></select><span id="logBadge"></span></div>
+    <div class="acts" id="clock" style="margin-bottom:16px"></div>
     <div class="alertbox" id="whatIf" hidden></div>
     <div class="msgs" id="msgs"></div>
     <h3 style="margin-top:28px">Approval log</h3>
@@ -294,7 +296,7 @@ import * as M from "../model/card_model.js";
 import { computeCardSafe } from "../model/card_guard.js";
 import { goldenSummary } from "../model/golden_summary.js";
 import { fallbackNote, labelOf, links, loadData } from "./data.js";
-import { canonical, cardIdOf, clockText, drafts, fmt, MODEL_SPEEDS, msgStatus, needsText, neg, refusal, releaseRefusal, ROLES, stateFrom, t1, usd } from "./drafts.js";
+import { canonical, cardIdOf, clockText, drafts, fmt, missedDeadlineText, MODEL_SPEEDS, msgStatus, needsText, neg, refusal, releaseRefusal, ROLES, stateFrom, t1, usd } from "./drafts.js";
 {
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -451,6 +453,7 @@ ro.observe($("#map"));
 
 // ---------- approvals: the local service if it is running, otherwise a log kept in this browser only ----------
 const localRows = []; // the demo log, in the same shape as the service's rows
+let localClock = M.DECISION_TIME; // the demo's replay clock
 let version = 1; // demo mode counts its own card versions; the service's version comes with its card
 let svc = null; // { card, rows, verify, clock } once the service has answered
 let editing = {}; // message key: the text being typed
@@ -485,9 +488,9 @@ const showIssued = () => setState({ ...clone(M.DEFAULTS), ...svc.card.inputs });
 const issued = () => !svc || svc.card.card_id === lastCard.id; // with the service running, only its card can be approved
 const cardRows = () => (svc ? svc.rows : localRows).filter((r) => r.card_id === lastCard.id && r.card_version === (svc ? svc.card.version : version));
 const stateOf = (m) => stateFrom(cardRows().filter((r) => r.message_id === m.key));
-const localRow = (r) => localRows.push({ utc_time: new Date().toISOString(), replay_time: M.DECISION_TIME, card_id: lastCard.id, card_version: version, message_id: null, ...r });
+const localRow = (r) => localRows.push({ utc_time: new Date().toISOString(), replay_time: localClock, card_id: lastCard.id, card_version: version, message_id: null, ...r });
 const hex = (buffer) => [...new Uint8Array(buffer)].map((x) => x.toString(16).padStart(2, "0")).join("");
-const clockNow = () => clockText(svc ? svc.clock : M.DECISION_TIME);
+const clockNow = () => clockText(svc ? svc.clock : localClock);
 const changedInputs = () => Object.fromEntries(Object.entries(state).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(M.DEFAULTS[k])));
 
 async function record(m, a) {
@@ -501,6 +504,29 @@ async function release(m) {
   await api("send", { card_id: lastCard.id, card_version: svc.card.version, message_id: m.key });
   await loadService();
 }
+
+// ---------- replay clock: a real-time countdown means nothing in a replay, so people move the clock by hand ----------
+const isoOf = (text) => `${text.slice(0, 10)}T${text.slice(11, 16)}:00Z`; // "2026-03-02 01:59 UTC" as the service wants it
+function instructionOut() {
+  const m = drafts(lastCard, state).find((x) => x.key === "master"), st = m && stateOf(m);
+  return !!m && (svc ? st.sent : msgStatus(m, st)[0] === "approved"); // the demo has no outbox, so full approval is its last step
+}
+function renderClock() {
+  const tl = lastCard.timeline, now = clockNow();
+  const move = (to, label) => `<button data-to="${esc(isoOf(to))}" ${now >= to ? "disabled" : ""}>${label}</button>`;
+  $("#clock").innerHTML = `<b>Replay clock: ${esc(now)}</b>${move(tl.backup_approver_after, "Move to +2 h: backup approver")}${move(tl.decision_deadline, "Move to +6 h: deadline")}<span class="note" id="sayClock" aria-live="polite">It only moves forward. To start again, ${svc ? "reset the log (see service/README.md)" : "reload this page"}.</span>`;
+  show("#missed", issued() && now >= tl.decision_deadline && !instructionOut() ? esc(missedDeadlineText(lastCard, state)) : "");
+}
+$("#clock").addEventListener("click", async (e) => {
+  const to = e.target.dataset.to; if (!to) return;
+  if (svc) {
+    try { await api("clock", { replay_time: to }); await loadService(); } catch (err) { $("#sayClock").textContent = err.message; return; }
+  } else {
+    localClock = to;
+    if (clockNow() >= lastCard.timeline.decision_deadline && !instructionOut()) localRow({ approver: "replay clock", role: "system", decision: "missed_deadline", message_id: "master" });
+  }
+  renderMsgs(lastCard);
+});
 
 // ---------- messages ----------
 const shortForm = (m, st) => (st.text === null
@@ -519,8 +545,9 @@ function renderMsgs(card) {
   renderLog();
 }
 const MESSAGES = { master: "Voyage instruction", port: "Berth and cargo request", ja: "Jebel Ali notice", cargo: "Cargo notice", ins: "Insurer notice", ukmto: "UKMTO position report" };
-const ACTIONS = { approve: "approved", edit: "edited (approvals reset)", reject: "rejected", sent: "released to the outbox", master_accept: "accepted by the master", master_override: "overridden by the master", superseded: "card superseded; approvals lapse" };
+const ACTIONS = { approve: "approved", edit: "edited (approvals reset)", reject: "rejected", sent: "released to the outbox", master_accept: "accepted by the master", master_override: "overridden by the master", superseded: "card superseded; approvals lapse", missed_deadline: "not released by the deadline; nothing sent, CSO alerted on the page" };
 function renderLog() {
+  renderClock();
   const v = svc && svc.verify;
   $("#logBadge").innerHTML = !svc ? `<span class="chip warn">Demo mode: the log is kept in this browser only</span>`
     : v.ok ? `<span class="chip good">Log chain verified (${v.rows} row${v.rows === 1 ? "" : "s"})</span>` : `<span class="chip bad">Log chain broken at row ${esc(v.broken_at)}: a stored row was changed or removed</span>`;

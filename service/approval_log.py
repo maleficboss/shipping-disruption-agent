@@ -134,3 +134,14 @@ class ApprovalLog:
             raise ValueError(f"the replay clock only moves forward; it is at {now}")
         conn.execute("INSERT INTO clock (id, replay_time) VALUES (1, ?) ON CONFLICT (id) DO UPDATE SET replay_time = excluded.replay_time", [time])
         return time
+
+    def note_missed_deadline(self, conn: sqlite3.Connection, card: dict) -> dict | None:
+        """Logs, once per card version, that its deadline passed before the voyage instruction was released."""
+        now, rows = self.clock(conn), [r for r in self.rows(conn) if (r["card_id"], r["card_version"]) == (card["card_id"], card["version"])]
+        if f"{now[:10]} {now[11:16]} UTC" < card["timeline"]["decision_deadline"]:
+            return None
+        if any(r["decision"] == "missed_deadline" or (r["message_id"], r["decision"]) == ("master", "sent") for r in rows):
+            return None
+        return self.append(conn, card_id=card["card_id"], card_version=card["version"], model_version=card["model_version"], input_hash=card["input_hash"],
+                           message_id="master", approver="replay clock", role="system", decision="missed_deadline",
+                           send_result="CSO alert shown on the page (MVP sends nothing)")

@@ -172,7 +172,7 @@ Only grade A has `can_alert: true`. `domains` is the allowlist the watcher fetch
 | Call | Body or result |
 |---|---|
 | `GET /api/health` | `{"ok": true, "log_rows": 12}` |
-| `GET /api/clock`, `POST /api/clock` | `{"replay_time": "2026-03-01T23:59:00Z"}`. The replay clock starts at the decision time and only moves forward; `POST` moves it. The 2-hour backup rule and the deadline are judged on this time, not on today's date |
+| `GET /api/clock`, `POST /api/clock` | `{"replay_time": "2026-03-01T23:59:00Z"}`. The replay clock starts at the decision time and only moves forward; `POST` moves it. The 2-hour backup rule and the deadline are judged on this time, not on today's date. Passing the deadline logs the `missed_deadline` row |
 | `POST /api/decision` | `{card_id, card_version, model_version, input_hash, inputs, message_id, draft_text, approver, role, decision, edit_text, channel, note}` returns the stored row. `inputs` is the same object as in section 5; the server recomputes the card from it and refuses if `card_id` or `input_hash` doesn't match. `draft_text` must be the current text, so nobody approves wording that has since changed. `approver` is the person's name and can't be empty. `note` is the master's reason: needed for `master_override`, optional for `master_accept` |
 | `GET /api/log` | All rows, oldest first |
 | `GET /api/log/verify` | `{"ok": true, "rows": 12}` or `{"ok": false, "broken_at": 7}` |
@@ -198,7 +198,7 @@ SQLite table `approvals` (file `service/approvals.sqlite`, not committed):
 
 The outbox holds one folder per card version, `service/outbox/<card_id>_v<version>/`, not committed. Each release writes `<message_id>.txt` (the approved text; its SHA-256 is `draft_hash`) and `<message_id>.json` (who approved it and when). An unedited voyage instruction also gets `master_inmarsat_c.txt`, its short version.
 
-Approval rules (design doc B7 and D6): the voyage instruction always needs two people, whatever the risk tier: the duty ops manager (or head of network ops after 2 hours) and the CSO, who co-signs the security content. Once it is released, the master accepts or overrides it (SOLAS V/34-1); an override needs a reason. The End of Voyage notice also needs commercial or legal. Insurer notices need the CSO (or the duty ops manager after 2 hours). Two approvals of one message must come from two different people. An edit resets that message's approvals. A new card version lapses every approval. If nobody approves by the deadline, nothing is sent, a `missed_deadline` row is logged and the CSO is alerted.
+Approval rules (design doc B7 and D6): the voyage instruction always needs two people, whatever the risk tier: the duty ops manager (or head of network ops after 2 hours) and the CSO, who co-signs the security content. Once it is released, the master accepts or overrides it (SOLAS V/34-1); an override needs a reason. The End of Voyage notice also needs commercial or legal. Insurer notices need the CSO (or the duty ops manager after 2 hours). Two approvals of one message must come from two different people. An edit resets that message's approvals. A new card version lapses every approval. If the voyage instruction isn't released by the deadline, nothing more can be approved or released, one `missed_deadline` row is logged for that card version, and the page shows the CSO alert (the MVP sends nothing). The model fixes the deadline at 05:59 UTC, so a new card version issued later is late from the start.
 
 ## 7. `eval/report.json` (justkiki)
 

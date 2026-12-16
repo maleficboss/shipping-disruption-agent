@@ -100,6 +100,16 @@ class Desk:
                 raise Refused("The current card's inputs don't give its card ID, so nothing can be released.")
             return outbox.release(self.log, conn, self.outbox_folder, now["version"], card, body.get("message_id"), rows)
 
+    def move_clock(self, body: dict) -> dict:
+        """Moves the replay clock forward. Passing the deadline with no voyage instruction released is logged in the same step."""
+        with self.log.transaction() as conn:
+            try:
+                time = self.log.set_clock(conn, body.get("replay_time"))
+            except ValueError as err:
+                raise Refused(str(err)) from None
+            self.log.note_missed_deadline(conn, self.current())
+            return {"replay_time": time}
+
 
 class Handler(SimpleHTTPRequestHandler):
     desk: Desk
@@ -129,11 +139,7 @@ class Handler(SimpleHTTPRequestHandler):
         if path == "/api/send":
             return self.desk.send(body)
         if path == "/api/clock":
-            with self.desk.log.transaction() as conn:
-                try:
-                    return {"replay_time": self.desk.log.set_clock(conn, body.get("replay_time"))}
-                except ValueError as err:
-                    raise Refused(str(err)) from None
+            return self.desk.move_clock(body)
         return None
 
     def answer(self, work):
