@@ -1,0 +1,44 @@
+{
+  "schema": "eval/1",
+  "generated_at": "2026-12-16T17:33:50Z",
+  "card_id": "HMZ-FA7D2F0F",
+  "scored_rows": 8,
+  "split": {
+    "continue": 0,
+    "hold": 3,
+    "divert": 4,
+    "reroute": 0,
+    "turn_back": 1
+  },
+  "per_step": [
+    {
+      "step": 1,
+      "option": "hold",
+      "match": true,
+      "matched_rows": [
+        "AK09",
+        "AK13",
+        "AK18"
+      ],
+      "share": "3 of 8"
+    },
+    {
+      "step": 2,
+      "option": "divert",
+      "match": true,
+      "matched_rows": [
+        "AK11",
+        "AK12",
+        "AK14",
+        "AK17"
+      ],
+      "share": "4 of 8"
+    }
+  ],
+  "answer_key_matches_model": true,
+  "cautions": [
+    "A two-step plan gets two chances to match, so each step is scored on its own",
+    "No scored row names Salalah",
+    "The answer key records what carriers did, not proof that it was right"
+  ]
+}
