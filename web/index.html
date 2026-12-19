@@ -721,7 +721,7 @@ function render() {
     $("#rec").className = "rec";
     $("#rec").innerHTML = `<h2>Recommendation</h2><ol>${card.steps.map((s) => `<li><b>${esc(s.text)}.</b><br><span class="meta">${usd(s.cost_usd)}</span></li>`).join("")}</ol>
       <div class="meta">Plan total, ship and cargo</div><div class="big">${usd(card.plan_total_usd)}</div>
-      <dl class="kv"><dt>Fuel</dt><dd>${pf ? `Need ${t1(pf.need_t)} t; ${t1(pf.margin_t)} t above the ${fmt(state.reserve_t)} t reserve${pf.refuel ? ` with a refuel at ${esc(pf.refuel)}` : ""}${pf.limited_by_fuel ? " (hold window cut by fuel)" : ""}` : ""}</dd>
+      <dl class="kv"><dt>Fuel</dt><dd>${pf ? `Need ${t1(pf.need_t)} t; ${pf.margin_t < 0 ? `${t1(-pf.margin_t)} t short of keeping the ${fmt(state.reserve_t)} t reserve over the whole plan, so it refuels${pf.refuel ? ` at ${esc(pf.refuel)}` : ""} before the reserve is reached` : `${t1(pf.margin_t)} t above the ${fmt(state.reserve_t)} t reserve${pf.refuel ? ` with a refuel at ${esc(pf.refuel)}` : ""}`}${pf.limited_by_fuel ? " (hold window cut by fuel)" : ""}` : ""}</dd>
       ${card.breakeven_days != null ? `<dt>Break-even</dt><dd>Cheaper than holding only if the strait stays shut longer than ${fmt(card.breakeven_days, 1)} days (planning horizon ${fmt(state.closure_days)})</dd>` : ""}
       <dt>Why</dt><dd>${esc(why)}</dd>
       <dt>Not confirmed</dt><dd>${esc(unconf.join("; "))}</dd>
