@@ -1,0 +1,327 @@
+{
+  "schema": "events/1",
+  "generated_at": "2026-12-19T15:36:41Z",
+  "decision_time": "2026-03-01T23:59:00Z",
+  "filter": "first_public <= 2026-03-01 and replay_use = input",
+  "counts": {
+    "timeline_rows": 65,
+    "timeline_kept": 16,
+    "port_status_rows": 25,
+    "port_status_kept": 13,
+    "cost_rows": 43,
+    "cost_kept": 15
+  },
+  "events": [
+    {
+      "id": "T01",
+      "date": "2023-12-18",
+      "date_precision": "day",
+      "first_public": "2023-12-18",
+      "event": "JWC JWLA-032: UAE listed in full; Oman listed only for Musandam Governorate; Saudi Arabia (Gulf coast); Iran; Persian/Arabian Gulf waters including the Gulf of Oman west of the line Ras al Hadd (22°42.5N 59°54.5E) to the Iran-Pakistan border (25°10.5N 61°37.5E); separate Indian Ocean, Gulf of Aden and Southern Red Sea area",
+      "threat_type": "other",
+      "area": "not stated",
+      "source": "Joint War Committee JWLA-032 (copy hosted by the Hong Kong Shipowners Association)",
+      "publisher": "Joint War Committee",
+      "grade": "A",
+      "url": "https://hksoa.org/wp-content/uploads/2023/12/JWLA032_dated_18.12.2023.pdf",
+      "label": "sourced",
+      "role": "info"
+    },
+    {
+      "id": "T02",
+      "date": "2026-02-27",
+      "date_precision": "day",
+      "first_public": "2026-02-27",
+      "event": "Last pre-event prices: ICE Brent closed at $72.87/bbl; Fujairah VLSFO $515/mt",
+      "threat_type": "other",
+      "area": "not stated",
+      "source": "Ship & Bunker (Brent); OPIS Global Marine Fuels Report (VLSFO)",
+      "publisher": "Ship & Bunker",
+      "grade": "C",
+      "url": "https://shipandbunker.com/news/world/559566-early-indications-show-vlsfo-price-rises-of-around-10-at-key-hubs-following-iran-strikes ; https://www.opis.com/wp-content/uploads/2026/01/20260302_OPISContext_GlobalMarineFuelsReport.pdf",
+      "label": "unconfirmed",
+      "role": "info"
+    },
+    {
+      "id": "T03",
+      "date": "2026-02-28",
+      "date_precision": "day",
+      "first_public": "2026-02-28",
+      "event": "UKMTO Advisory 003-26 (0700 UTC): significant military activity in the Arabian Gulf, Gulf of Oman, North Arabian Sea and Strait of Hormuz; expect AIS and other electronic interference; transit with caution",
+      "threat_type": "other",
+      "area": "not stated",
+      "source": "UKMTO Advisory 003-26",
+      "publisher": "UKMTO",
+      "grade": "A",
+      "url": "https://www.ukmto.org/-/media/ukmto/products/20260228-ukmto_advisory_003-26.pdf?rev=710b60f8f5e84104ac02facdc95305f9",
+      "label": "sourced",
+      "role": "info"
+    },
+    {
+      "id": "T04",
+      "date": "2026-02-28",
+      "date_precision": "day",
+      "first_public": "2026-02-28",
+      "event": "UKMTO Advisory 003-26 Update 001: company security officers report VHF Channel 16 broadcasts claiming the Strait of Hormuz is closed; UKMTO cannot verify them and says such broadcasts are not legally binding",
+      "threat_type": "other",
+      "area": "not stated",
+      "source": "UKMTO Advisory 003-26 Update 001",
+      "publisher": "UKMTO",
+      "grade": "A",
+      "url": "https://www.ukmto.org/-/media/ukmto/products/20260228-ukmto_advisory_003-26-update_01.pdf?rev=75ab73fc92324ecbb1a01403fe961ed7",
+      "label": "sourced",
+      "role": "info"
+    },
+    {
+      "id": "T05",
+      "date": "2026-02-28",
+      "date_precision": "day",
+      "first_public": "2026-02-28",
+      "event": "JMIC Advisory Note 001-26 (19:35 UTC): Iran has reportedly banned transit by VHF hails, but no official closure is declared; commercial traffic reduced but still transiting; regional threat level SIGNIFICANT; anchorage congestion and insurance volatility expected",
+      "threat_type": "other",
+      "area": "not stated",
+      "source": "JMIC Advisory Note 001-26",
+      "publisher": "JMIC",
+      "grade": "A",
+      "url": "https://www.ukmto.org/-/media/ukmto/products/001-jmic-advisory-note-28_feb_2026.pdf",
+      "label": "sourced",
+      "role": "info"
+    },
+    {
+      "id": "T06",
+      "date": "2026-02-28",
+      "date_precision": "day",
+      "first_public": "2026-02-28",
+      "event": "CMA CGM Advisory 1: all vessels inside the Gulf and bound to the Gulf to proceed to shelter with immediate effect; Suez transits suspended and ships routed via the Cape of Good Hope",
+      "threat_type": "other",
+      "area": "not stated",
+      "source": "CMA CGM Middle East situation updates",
+      "publisher": "CMA CGM",
+      "grade": "B",
+      "url": "https://www.cma-cgm.com/news/5344/middle-east-situation-updates",
+      "label": "sourced",
+      "role": "watch"
+    },
+    {
+      "id": "T07",
+      "date": "2026-02-28",
+      "date_precision": "day",
+      "first_public": "2026-02-28",
+      "event": "CMA CGM Advisory 2: Emergency Conflict Surcharge from 2 Mar: USD 2,000 per 20ft dry, 3,000 per 40ft dry, 4,000 per reefer or special",
+      "threat_type": "other",
+      "area": "not stated",
+      "source": "CMA CGM Middle East situation updates",
+      "publisher": "CMA CGM",
+      "grade": "B",
+      "url": "https://www.cma-cgm.com/news/5344/middle-east-situation-updates",
+      "label": "sourced",
+      "role": "watch"
+    },
+    {
+      "id": "T10",
+      "date": "2026-03-01",
+      "date_precision": "day",
+      "first_public": "2026-03-01",
+      "event": "JMIC Update 001 to Advisory Note 001-26: overall maritime risk raised to CRITICAL (an attack is almost certain) after missile and drone attacks on merchant ships in the Gulf of Oman, Musandam approaches and UAE coastal waters (SKYLIGHT hit 5 nm north of Khasab; MKD VYOM struck); about 110 Hormuz transits in 24 hours against a 138 average; Steamship Mutual cancels Gulf war-risk cover 72 hours after 00:00 GMT 1 Mar",
+      "threat_type": "other",
+      "area": "not stated",
+      "source": "JMIC Update 001 to Advisory Note 001-26",
+      "publisher": "JMIC",
+      "grade": "A",
+      "url": "https://www.ukmto.org/-/media/ukmto/products/jmic-advisory-note-update_01_01_mar_2026.pdf?rev=23972d78c966469992955635ade7a80d",
+      "label": "sourced",
+      "role": "alert"
+    },
+    {
+      "id": "T11",
+      "date": "2026-03-01",
+      "date_precision": "day",
+      "first_public": "2026-03-01",
+      "event": "CMA CGM Advisory 3: stops all reefer bookings to Gulf countries including UAE, Oman, Qatar, Bahrain, Kuwait, Saudi Arabia and Iraq",
+      "threat_type": "other",
+      "area": "not stated",
+      "source": "CMA CGM Middle East situation updates",
+      "publisher": "CMA CGM",
+      "grade": "B",
+      "url": "https://www.cma-cgm.com/news/5344/middle-east-situation-updates",
+      "label": "sourced",
+      "role": "watch"
+    },
+    {
+      "id": "T12",
+      "date": "2026-03-01",
+      "date_precision": "day",
+      "first_public": "2026-03-01",
+      "event": "MSC orders all vessels in the Gulf region and those heading there to designated safe shelter areas until further notice; will advise on alternative discharge ports",
+      "threat_type": "other",
+      "area": "not stated",
+      "source": "MSC customer advisory",
+      "publisher": "MSC",
+      "grade": "B",
+      "url": "https://www.msc.com/en/newsroom/customer-advisories/2026/march/middle-east-security-measure-for-transits-in-the-strait-of-hormuz-and-bab-el-mandeb",
+      "label": "sourced",
+      "role": "confirmation"
+    },
+    {
+      "id": "T13",
+      "date": "2026-03-01",
+      "date_precision": "day",
+      "first_public": "2026-03-01",
+      "event": "MSC suspends all bookings for worldwide cargo to the Middle East until further notice",
+      "threat_type": "other",
+      "area": "not stated",
+      "source": "MSC customer advisory",
+      "publisher": "MSC",
+      "grade": "B",
+      "url": "https://www.msc.com/en/newsroom/customer-advisories/2026/march/booking-suspension-for-worldwide-cargo-to-middle-east",
+      "label": "sourced",
+      "role": "watch"
+    },
+    {
+      "id": "T14",
+      "date": "2026-03-01",
+      "date_precision": "day",
+      "first_public": "2026-03-01",
+      "event": "Maersk suspends all vessel crossings of the Strait of Hormuz until further notice; ME11 and MECL rerouted via the Cape of Good Hope; cargo acceptance for the Middle East stays open",
+      "threat_type": "other",
+      "area": "not stated",
+      "source": "Maersk advisory",
+      "publisher": "Maersk",
+      "grade": "B",
+      "url": "https://www.maersk.com/news/articles/2026/03/01/me11-mecl-rerouting-cape-of-good-hope-march",
+      "label": "sourced",
+      "role": "confirmation"
+    },
+    {
+      "id": "T15",
+      "date": "2026-03-01",
+      "date_precision": "day",
+      "first_public": "2026-03-01",
+      "event": "Maersk warns of possible service disruption in the UAE, Oman and Qatar; UAE warehouses close 2 Mar and offices close under government shelter guidance",
+      "threat_type": "other",
+      "area": "not stated",
+      "source": "Maersk advisory",
+      "publisher": "Maersk",
+      "grade": "B",
+      "url": "https://www.maersk.com/news/articles/2026/03/01/maersk-service-disruption-uae-oman-qatar",
+      "label": "sourced",
+      "role": "watch"
+    },
+    {
+      "id": "T16",
+      "date": "2026-03-01",
+      "date_precision": "day",
+      "first_public": "2026-03-01",
+      "event": "Hapag-Lloyd announces a War Risk Surcharge for the Upper Gulf, Arabian Gulf and Persian Gulf: USD 1,500 per TEU dry, 3,500 per reefer or special, for bookings issued from 2 Mar",
+      "threat_type": "other",
+      "area": "not stated",
+      "source": "Hapag-Lloyd live ticker and surcharge notice",
+      "publisher": "Hapag-Lloyd",
+      "grade": "B",
+      "url": "https://www.hapag-lloyd.com/en/services-information/news/2026/03/shipping-from-upper-gulf--arabian-gulf--and-persian-gulf--a-war-.html",
+      "label": "sourced",
+      "role": "watch"
+    },
+    {
+      "id": "T17",
+      "date": "2026-03-01",
+      "date_precision": "day",
+      "first_public": "2026-03-01",
+      "event": "Hapag-Lloyd suspends all vessel transits through the Strait of Hormuz until further notice",
+      "threat_type": "other",
+      "area": "not stated",
+      "source": "Hapag-Lloyd news; date from Arab News",
+      "publisher": "Hapag-Lloyd",
+      "grade": "B",
+      "url": "https://www.hapag-lloyd.com/en/services-information/news/2026/02/suspension-of-strait-of-hormuz-transits-due-to-security-closure.html",
+      "label": "sourced",
+      "role": "watch"
+    },
+    {
+      "id": "T18",
+      "date": "2026-03-01",
+      "date_precision": "day",
+      "first_public": "2026-03-01",
+      "event": "NYK halted transits on 28 Feb; MOL ships stay in safe waters; K Line puts Gulf ships on standby; DP World halts all Jebel Ali terminals after a berth fire from falling debris",
+      "threat_type": "other",
+      "area": "not stated",
+      "source": "Arab News",
+      "publisher": "Arab News",
+      "grade": "U",
+      "url": "https://www.arabnews.com/node/2634889/amp",
+      "label": "lead",
+      "role": "info"
+    }
+  ],
+  "alert": {
+    "raised": true,
+    "trigger": "T10",
+    "confirmed_by": [
+      "T12",
+      "T14"
+    ],
+    "text": "Alert raised by JMIC Update 001 to Advisory Note 001-26 (JMIC, grade A, 2026-03-01) and confirmed by a second, independent source from a different publisher: MSC customer advisory (MSC, grade B, 2026-03-01) and Maersk advisory (Maersk, grade B, 2026-03-01)."
+  },
+  "watch_items": [
+    {
+      "id": "T06",
+      "reason": "grade B, but published before the grade A trigger (T10), so it does not confirm it"
+    },
+    {
+      "id": "T07",
+      "reason": "grade B, but published before the grade A trigger (T10), so it does not confirm it"
+    },
+    {
+      "id": "T11",
+      "reason": "grade B, but it does not report ships moved for safety (sent to shelter, or transits suspended), so it does not confirm the alert"
+    },
+    {
+      "id": "T13",
+      "reason": "grade B, but it does not report ships moved for safety (sent to shelter, or transits suspended), so it does not confirm the alert"
+    },
+    {
+      "id": "T15",
+      "reason": "grade B, but it does not report ships moved for safety (sent to shelter, or transits suspended), so it does not confirm the alert"
+    },
+    {
+      "id": "T16",
+      "reason": "grade B, but it does not report ships moved for safety (sent to shelter, or transits suspended), so it does not confirm the alert"
+    },
+    {
+      "id": "T17",
+      "reason": "grade B, but its date rests on Arab News (grade U), so it cannot confirm the alert"
+    }
+  ],
+  "flags": [
+    {
+      "type": "look-ahead",
+      "id": "T02",
+      "text": "Last pre-event prices: ICE Brent closed at $72.87/bbl; Fujairah VLSFO $515/mt: first_public 2026-02-27, but the copy that can be read is dated 2026-03-02, after the decision time (basis: price assessed and published daily on 27 Feb; the readable copies are dated 2 Mar). Kept as an input; watch item. C01 rests on the same copy"
+    },
+    {
+      "type": "date-conflict",
+      "id": "T17",
+      "text": "Hapag-Lloyd suspends all vessel transits through the Strait of Hormuz until further notice (Hapag-Lloyd, grade B): first_public 2026-03-01 rests on Arab News (grade U), not on the notice itself, so it cannot confirm the alert. AK07 is the same notice"
+    },
+    {
+      "type": "weak-source",
+      "id": "T18",
+      "text": "NYK halted transits on 28 Feb; MOL ships stay in safe waters; K Line puts Gulf ships on standby; DP World halts all Jebel Ali terminals after a berth fire from falling debris (Arab News, grade U): a lead only; check it at the source before it counts"
+    },
+    {
+      "type": "weak-source",
+      "id": "PS16",
+      "text": "Jebel Ali: DP World halts all terminals after a berth fire (Arab News, grade U): a lead only; check it at the source before it counts"
+    },
+    {
+      "type": "weak-source",
+      "id": "AK02",
+      "text": "NYK: halted Hormuz transits (Arab News, grade U): a lead only; check it at the source before it counts"
+    },
+    {
+      "type": "weak-source",
+      "id": "AK03",
+      "text": "MOL and K Line: MOL ships stay in safe waters; K Line ships on standby (Arab News, grade U): a lead only; check it at the source before it counts"
+    }
+  ]
+}
