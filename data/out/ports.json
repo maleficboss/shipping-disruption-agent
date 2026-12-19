@@ -1,0 +1,278 @@
+{
+  "schema": "ports/1",
+  "generated_at": "2026-12-19T15:41:32Z",
+  "decision_time": "2026-03-01T23:59:00Z",
+  "stale_after_hours": 24,
+  "ports": [
+    {
+      "name": "Jebel Ali",
+      "country": "UAE",
+      "listed_on_decision_date": true,
+      "facts": {
+        "lat": "25.02",
+        "lon": "55.03",
+        "operator": "DP World",
+        "quay_m": "5000 (T1 3242, T2 2911, T3 1860, T4 1180)",
+        "dg_acceptance": "IMDG handling offered (no limits given)",
+        "status": "sourced (partial)",
+        "source": "DP World Jebel Ali page",
+        "source_grade": "B",
+        "source_url": "https://www.dpworld.com/en/uae/ports-and-terminals/jebel-ali-port"
+      },
+      "status": {
+        "text": "DP World halts all terminals after a berth fire",
+        "date": "2026-03-01",
+        "first_public": "2026-03-01",
+        "type": "port_ops",
+        "source": "Arab News",
+        "grade": "U",
+        "url": "https://www.arabnews.com/node/2634889/amp"
+      },
+      "status_age_hours": 23.98,
+      "stale": false,
+      "flags": [
+        "status rests on Arab News (grade U): a lead only; check it at the source"
+      ]
+    },
+    {
+      "name": "Khor Fakkan",
+      "country": "UAE",
+      "listed_on_decision_date": true,
+      "facts": {
+        "lat": "25.36",
+        "lon": "56.37",
+        "operator": "Gulftainer",
+        "max_draft_m": "16.0",
+        "quay_m": "1880 (6 berths)",
+        "dg_acceptance": "yes; Class 1 and 7 need government permission",
+        "bunkering": "yes, by barge (suppliers run barges between Fujairah and Khor Fakkan)",
+        "capacity_teu_per_year": "5000000",
+        "status": "sourced",
+        "source": "Gulftainer Khorfakkan Container Terminal page",
+        "source_grade": "B",
+        "source_url": "https://www.gulftainer.com/terminals/uae/khorfakkan-container-terminal/"
+      },
+      "status": {
+        "text": "listed (UAE)",
+        "date": "2023-12-18",
+        "first_public": "2023-12-18",
+        "type": "jwc_listed",
+        "source": "JWC JWLA-032",
+        "grade": "A",
+        "url": "https://hksoa.org/wp-content/uploads/2023/12/JWLA032_dated_18.12.2023.pdf"
+      },
+      "status_age_hours": 19319.98,
+      "stale": true,
+      "flags": [
+        "status older than 24 h at the decision time: treat as unconfirmed",
+        "the latest status is the war-risk listing (JWC JWLA-032), not a report on port operations"
+      ]
+    },
+    {
+      "name": "Fujairah",
+      "country": "UAE",
+      "listed_on_decision_date": true,
+      "facts": {
+        "lat": "25.17",
+        "lon": "56.37",
+        "operator": "Port of Fujairah",
+        "max_draft_m": "15.0 (chart datum); max arrival draught 13.0, sailing 13.5",
+        "max_loa_m": "330",
+        "bunkering": "yes, by licensed suppliers' barges at anchorage (major bunker hub)",
+        "status": "sourced",
+        "source": "Port of Fujairah container berths page",
+        "source_grade": "B",
+        "source_url": "https://fujairahport.ae/business-activities/container-gen-cargopassenger-roro"
+      },
+      "status": {
+        "text": "listed (UAE)",
+        "date": "2023-12-18",
+        "first_public": "2023-12-18",
+        "type": "jwc_listed",
+        "source": "JWC JWLA-032",
+        "grade": "A",
+        "url": "https://hksoa.org/wp-content/uploads/2023/12/JWLA032_dated_18.12.2023.pdf"
+      },
+      "status_age_hours": 19319.98,
+      "stale": true,
+      "flags": [
+        "status older than 24 h at the decision time: treat as unconfirmed",
+        "the latest status is the war-risk listing (JWC JWLA-032), not a report on port operations"
+      ]
+    },
+    {
+      "name": "Sohar",
+      "country": "Oman",
+      "listed_on_decision_date": false,
+      "facts": {
+        "lat": "24.50",
+        "lon": "56.63",
+        "operator": "Hutchison Ports Sohar",
+        "max_draft_m": "18",
+        "bunkering": "yes, VLSFO and LSMGO at Sohar anchorage",
+        "capacity_teu_per_year": "2000000",
+        "status": "sourced",
+        "source": "Asyad Hutchison Sohar page",
+        "source_grade": "B",
+        "source_url": "https://www.asyad.com/what-we-do/ports-free-zones-thank-you/hutchinson-sohar"
+      },
+      "status": {
+        "text": "not listed (Oman listed only for Musandam)",
+        "date": "2023-12-18",
+        "first_public": "2023-12-18",
+        "type": "jwc_listed",
+        "source": "JWC JWLA-032",
+        "grade": "A",
+        "url": "https://hksoa.org/wp-content/uploads/2023/12/JWLA032_dated_18.12.2023.pdf"
+      },
+      "status_age_hours": 19319.98,
+      "stale": true,
+      "flags": [
+        "status older than 24 h at the decision time: treat as unconfirmed",
+        "the latest status is the war-risk listing (JWC JWLA-032), not a report on port operations"
+      ]
+    },
+    {
+      "name": "Duqm",
+      "country": "Oman",
+      "listed_on_decision_date": false,
+      "facts": {
+        "lat": "19.66",
+        "lon": "57.73",
+        "operator": "Port of Duqm (Asyad)",
+        "max_draft_m": "18",
+        "quay_m": "2200 (commercial quay)",
+        "bunkering": "yes (offered)",
+        "capacity_teu_per_year": "1500000 (planned)",
+        "status": "sourced",
+        "source": "Asyad Port of Duqm page",
+        "source_grade": "B",
+        "source_url": "https://asyad.om/ports/oman's-ports/port-of-duqm"
+      },
+      "status": {
+        "text": "not listed (Oman listed only for Musandam)",
+        "date": "2023-12-18",
+        "first_public": "2023-12-18",
+        "type": "jwc_listed",
+        "source": "JWC JWLA-032",
+        "grade": "A",
+        "url": "https://hksoa.org/wp-content/uploads/2023/12/JWLA032_dated_18.12.2023.pdf"
+      },
+      "status_age_hours": 19319.98,
+      "stale": true,
+      "flags": [
+        "status older than 24 h at the decision time: treat as unconfirmed",
+        "the latest status is the war-risk listing (JWC JWLA-032), not a report on port operations"
+      ]
+    },
+    {
+      "name": "Salalah",
+      "country": "Oman",
+      "listed_on_decision_date": false,
+      "facts": {
+        "lat": "16.94",
+        "lon": "54.01",
+        "operator": "Salalah Port Services / APM Terminals",
+        "max_draft_m": "16 (berths 1-4); 18 (berths 5-6)",
+        "quay_m": "2197",
+        "reefer_plugs": "more than 1500",
+        "bunkering": "yes, VLSFO and LSMGO by barge at anchor or at berth (FECO)",
+        "capacity_teu_per_year": "6000000",
+        "status": "sourced",
+        "source": "Port of Salalah container terminal page",
+        "source_grade": "B",
+        "source_url": "https://salalahport.com.om/container-terminal"
+      },
+      "status": {
+        "text": "not listed (Oman listed only for Musandam)",
+        "date": "2023-12-18",
+        "first_public": "2023-12-18",
+        "type": "jwc_listed",
+        "source": "JWC JWLA-032",
+        "grade": "A",
+        "url": "https://hksoa.org/wp-content/uploads/2023/12/JWLA032_dated_18.12.2023.pdf"
+      },
+      "status_age_hours": 19319.98,
+      "stale": true,
+      "flags": [
+        "status older than 24 h at the decision time: treat as unconfirmed",
+        "the latest status is the war-risk listing (JWC JWLA-032), not a report on port operations"
+      ]
+    },
+    {
+      "name": "Mundra",
+      "country": "India",
+      "listed_on_decision_date": false,
+      "facts": {
+        "lat": "22.74",
+        "lon": "69.71",
+        "status": "gap"
+      },
+      "status": {
+        "text": "not listed",
+        "date": "2023-12-18",
+        "first_public": "2023-12-18",
+        "type": "jwc_listed",
+        "source": "JWC JWLA-032",
+        "grade": "A",
+        "url": "https://hksoa.org/wp-content/uploads/2023/12/JWLA032_dated_18.12.2023.pdf"
+      },
+      "status_age_hours": 19319.98,
+      "stale": true,
+      "flags": [
+        "status older than 24 h at the decision time: treat as unconfirmed",
+        "the latest status is the war-risk listing (JWC JWLA-032), not a report on port operations"
+      ]
+    },
+    {
+      "name": "Nhava Sheva",
+      "country": "India",
+      "listed_on_decision_date": false,
+      "facts": {
+        "lat": "18.95",
+        "lon": "72.93",
+        "status": "gap"
+      },
+      "status": {
+        "text": "not listed",
+        "date": "2023-12-18",
+        "first_public": "2023-12-18",
+        "type": "jwc_listed",
+        "source": "JWC JWLA-032",
+        "grade": "A",
+        "url": "https://hksoa.org/wp-content/uploads/2023/12/JWLA032_dated_18.12.2023.pdf"
+      },
+      "status_age_hours": 19319.98,
+      "stale": true,
+      "flags": [
+        "status older than 24 h at the decision time: treat as unconfirmed",
+        "the latest status is the war-risk listing (JWC JWLA-032), not a report on port operations"
+      ]
+    },
+    {
+      "name": "Colombo",
+      "country": "Sri Lanka",
+      "listed_on_decision_date": false,
+      "facts": {
+        "lat": "6.95",
+        "lon": "79.83",
+        "status": "gap"
+      },
+      "status": {
+        "text": "not listed",
+        "date": "2023-12-18",
+        "first_public": "2023-12-18",
+        "type": "jwc_listed",
+        "source": "JWC JWLA-032",
+        "grade": "A",
+        "url": "https://hksoa.org/wp-content/uploads/2023/12/JWLA032_dated_18.12.2023.pdf"
+      },
+      "status_age_hours": 19319.98,
+      "stale": true,
+      "flags": [
+        "status older than 24 h at the decision time: treat as unconfirmed",
+        "the latest status is the war-risk listing (JWC JWLA-032), not a report on port operations"
+      ]
+    }
+  ]
+}
