@@ -105,6 +105,9 @@ class AlertTest(unittest.TestCase):
         self.assertEqual(d["watch_items"], [{"id": "T02", "reason": "grade B only, no grade A trigger"}])
         self.assertEqual({e["id"]: e["role"] for e in d["events"]}, {"T01": "info", "T02": "watch", "T03": "info"})
 
+    def test_a_grade_a_row_that_names_no_threat_raises_no_alert(self):
+        self.assertIsNone(replay(row(1, "JMIC weekly summary", UKMTO, "Weekly summary of traffic figures", "A"), MAERSK)["alert"])
+
     def test_a_grade_a_row_alone_raises_no_alert(self):
         self.assertIsNone(replay(row(1, "JMIC Update 001", UKMTO, "Threat CRITICAL after attacks on merchant ships", "A"))["alert"])
 

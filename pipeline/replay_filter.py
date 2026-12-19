@@ -14,7 +14,8 @@ The alert rule (design doc B2). Only a grade A row can raise an alert, and only 
   - reports ships being moved for safety: vessels sent to shelter or safe waters, or transits or crossings suspended or
     halted. Booking stops, surcharges and office closures move cargo, money or staff, not ships, so they do not confirm,
   - has a date resting on its own source, not on a weaker report (a notice dated only by a grade U article cannot confirm).
-The trigger is the newest grade A row that has such a confirmation, because each advisory update replaces the one before.
+The trigger is the newest grade A row that names a threat (the extractor's threat_type is not `other`) and has such a
+confirmation, because each advisory update replaces the one before.
 A grade B row that confirms nothing becomes a watch item. Grades C and U never trigger or confirm anything.
 
 Flags come from the data: a row whose readable copy is dated after the decision time (look-ahead), a row whose date rests
@@ -28,6 +29,7 @@ import re
 import sys
 
 from common import DECISION_DATE, DECISION_TIME, OUT, read_rows, utc_now, write_json
+from extractor import classify
 from grader import explain, find_publisher
 
 FILTER = f"first_public <= {DECISION_DATE} and replay_use = input"
@@ -39,11 +41,6 @@ SAFETY_MOVE = re.compile(
     r"\b(vessels?|ships?)\b[^.;]*\b(shelter|safe waters)\b"
     r"|\b(suspend\w*|halt\w*|stop\w*)\b[^.;]*\b(transits?|crossings?)\b"
     r"|\b(transits?|crossings?)\b[^.;]*\b(suspended|halted|stopped)\b", re.I)
-
-
-def classify(text: str) -> tuple[str, str]:
-    """Threat type and area of a row's text. Placeholder until the keyword extractor (step B3) exists."""
-    return "other", "not stated"
 
 
 def is_input(row: dict, table: str) -> bool:
@@ -104,7 +101,8 @@ def confirmation_problem(trigger: dict, row: dict) -> str | None:
 
 def decide_alert(candidates: list[dict]) -> tuple[dict | None, list[dict], dict[str, str]]:
     """(trigger, confirmations, why each other grade B row is not a confirmation), from kept timeline rows."""
-    grade_a = sorted((r for r in candidates if r["grade"] == "A"), key=lambda r: (r["first_public"], r["n"]), reverse=True)
+    grade_a = sorted((r for r in candidates if r["grade"] == "A" and r["threat_type"] != "other"),
+                     key=lambda r: (r["first_public"], r["n"]), reverse=True)
     for trigger in grade_a:
         confirms = [r for r in candidates if r is not trigger and confirmation_problem(trigger, r) is None]
         if confirms:
@@ -166,17 +164,18 @@ def build(tables: dict[str, list[dict]] | None = None, generated_at: str | None 
         for r in kept[t]:
             r["weak_date"] = date_rests_on(r["row"], r["publisher"])
     timeline = kept["timeline"]
+    for r in timeline:
+        r["threat_type"], r["area"] = classify(r["text"])
     trigger, confirms, why_not = decide_alert(timeline)
     confirm_ids = [r["id"] for r in confirms]
 
     events = []
     for r in sorted(timeline, key=lambda r: (r["row"]["date"], r["first_public"], r["n"])):
-        threat_type, area = classify(r["text"])
         role = ("alert" if trigger is r else "confirmation" if r["id"] in confirm_ids
                 else "watch" if r["grade"] == "B" else "info")
         events.append({
             "id": r["id"], "date": r["row"]["date"], "date_precision": r["row"].get("date_precision", ""),
-            "first_public": r["first_public"], "event": r["text"], "threat_type": threat_type, "area": area,
+            "first_public": r["first_public"], "event": r["text"], "threat_type": r["threat_type"], "area": r["area"],
             "source": r["source"], "publisher": r["publisher"], "grade": r["grade"], "url": r["url"],
             "label": LABELS[r["grade"]], "role": role,
         })
