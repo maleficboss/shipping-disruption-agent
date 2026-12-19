@@ -715,7 +715,7 @@ function render() {
     const two = card.steps.length === 2;
     const why = pick.option === "hold"
       ? `Holding is the cheapest option that passes every gate: it stays outside listed waters${pick.fuel.refuel ? `, refuels at ${pick.fuel.refuel.port}` : ""} and needs no port to accept the cargo.`
-      : `${pick.dest} is the cheapest option that passes every gate. Risk is ${pick.risk.tier}: ${pick.risk.why}. It keeps ${t1(pick.fuel.margin_t)} t of fuel above the reserve, and no port check blocks it.${two ? ` Holding ${card.steps[0].text.match(/(\d+) h/)[1]} h first costs ${usd(card.steps[0].cost_usd)} and keeps the cheaper choices open if a port confirms or the strait reopens.` : ""}`;
+      : `${pick.dest} is the cheapest option that passes every gate. Risk is ${pick.risk.tier}: ${pick.risk.why}. It keeps ${t1(pick.fuel.margin_t)} t of fuel above the reserve${two && pf ? ` going straight there, or ${t1(pf.margin_t)} t after the hold (the Fuel line above)` : ""}, and no port check blocks it.${two ? ` Holding ${card.steps[0].text.match(/(\d+) h/)[1]} h first costs ${usd(card.steps[0].cost_usd)} and keeps the cheaper choices open if a port confirms or the strait reopens.` : ""}`;
     const unconf = [...pick.confirm, "war-risk quote for 1 March (rate assumed)", `closure length (${fmt(state.closure_days)} days, assumed)`];
     if (pick.onward) unconf.push("trucking rates and Omani road capacity (assumed)");
     $("#rec").className = "rec";
