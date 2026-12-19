@@ -27,8 +27,9 @@ from __future__ import annotations
 
 import re
 import sys
+from pathlib import Path
 
-from common import DECISION_DATE, DECISION_TIME, OUT, read_rows, utc_now, write_json
+from common import DECISION_DATE, DECISION_TIME, OUT, read_rows, shown, utc_now, write_json
 from extractor import classify
 from grader import explain, find_publisher
 
@@ -206,13 +207,13 @@ def build(tables: dict[str, list[dict]] | None = None, generated_at: str | None 
     }
 
 
-def main() -> int:
+def main(out: Path = OUT) -> int:
     data = build()
-    path = OUT / "events.json"
+    path = out / "events.json"
     write_json(path, data)
     c = data["counts"]
     a = data["alert"]
-    print(f"Wrote {path.relative_to(OUT.parent.parent)}: {c['timeline_kept']} of {c['timeline_rows']} timeline rows, "
+    print(f"Wrote {shown(path)}: {c['timeline_kept']} of {c['timeline_rows']} timeline rows, "
           f"{c['port_status_kept']} of {c['port_status_rows']} port status rows, {c['cost_kept']} of {c['cost_rows']} cost rows kept.")
     print(f"  Alert: {a['trigger']} confirmed by {', '.join(a['confirmed_by'])}" if a else "  No alert.")
     print(f"  {len(data['watch_items'])} watch items, {len(data['flags'])} flags: "

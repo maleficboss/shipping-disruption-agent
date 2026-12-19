@@ -18,8 +18,9 @@ from __future__ import annotations
 
 import sys
 from datetime import datetime, timezone
+from pathlib import Path
 
-from common import DECISION_TIME, OUT, read_rows, utc_now, write_json
+from common import DECISION_TIME, OUT, read_rows, shown, utc_now, write_json
 from grader import explain
 from replay_filter import passes
 
@@ -94,11 +95,11 @@ def build(ports: list[dict] | None = None, statuses: list[dict] | None = None, g
     }
 
 
-def main() -> int:
+def main(out: Path = OUT) -> int:
     data = build()
-    path = OUT / "ports.json"
+    path = out / "ports.json"
     write_json(path, data)
-    print(f"Wrote {path.relative_to(OUT.parent.parent)}: {len(data['ports'])} ports, "
+    print(f"Wrote {shown(path)}: {len(data['ports'])} ports, "
           f"{sum(p['stale'] for p in data['ports'])} stale.")
     for p in data["ports"]:
         s = p["status"]

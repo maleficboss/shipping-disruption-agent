@@ -1,0 +1,420 @@
+{
+  "schema": "sources/1",
+  "generated_at": "2026-12-19T15:43:44Z",
+  "publishers": [
+    {
+      "publisher": "Joint War Committee",
+      "grade": "A",
+      "domains": [
+        "lmalloyds.com"
+      ],
+      "can_alert": true,
+      "note": "War-risk listed areas (JWLA circulars, Lloyd's Market Association). JWLA-034 and JWLA-035 are on lmalloyds.com; JWLA-032 and JWLA-033 are read from copies on hksoa.org and skuld.com"
+    },
+    {
+      "publisher": "UKMTO",
+      "grade": "A",
+      "domains": [
+        "ukmto.org"
+      ],
+      "can_alert": true,
+      "note": "Official maritime security advisories (UK Maritime Trade Operations)"
+    },
+    {
+      "publisher": "JMIC",
+      "grade": "A",
+      "domains": [
+        "ukmto.org"
+      ],
+      "can_alert": true,
+      "note": "Official maritime security advisories (Joint Maritime Information Center). JMIC advisory notes and updates are published on ukmto.org"
+    },
+    {
+      "publisher": "IMO",
+      "grade": "A",
+      "domains": [
+        "imo.org"
+      ],
+      "can_alert": true,
+      "note": "International rules (SOLAS). Named in the grade rules; no CSV row cites it. Domain from the design doc's source list. An IMO number (IMO 9332872) is not a citation of the IMO"
+    },
+    {
+      "publisher": "Canal authorities",
+      "grade": "A",
+      "domains": [],
+      "can_alert": true,
+      "note": "Canal transit notices. Named in the grade rules; no canal notice is in the data, so no domain is allowlisted yet"
+    },
+    {
+      "publisher": "CMA CGM",
+      "grade": "B",
+      "domains": [
+        "cma-cgm.com"
+      ],
+      "can_alert": false,
+      "note": "Carrier"
+    },
+    {
+      "publisher": "MSC",
+      "grade": "B",
+      "domains": [
+        "msc.com"
+      ],
+      "can_alert": false,
+      "note": "Carrier"
+    },
+    {
+      "publisher": "Maersk",
+      "grade": "B",
+      "domains": [
+        "maersk.com"
+      ],
+      "can_alert": false,
+      "note": "Carrier"
+    },
+    {
+      "publisher": "Hapag-Lloyd",
+      "grade": "B",
+      "domains": [
+        "hapag-lloyd.com"
+      ],
+      "can_alert": false,
+      "note": "Carrier"
+    },
+    {
+      "publisher": "Steamship Mutual",
+      "grade": "B",
+      "domains": [
+        "steamshipmutual.com"
+      ],
+      "can_alert": false,
+      "note": "P&I club. Circular L.478 cancels Gulf war cover; the CSV notes the team may grade it A because it binds members"
+    },
+    {
+      "publisher": "Gulftainer",
+      "grade": "B",
+      "domains": [
+        "gulftainer.com"
+      ],
+      "can_alert": false,
+      "note": "Terminal operator (Khor Fakkan)"
+    },
+    {
+      "publisher": "DP World",
+      "grade": "B",
+      "domains": [
+        "dpworld.com"
+      ],
+      "can_alert": false,
+      "note": "Terminal operator (Jebel Ali)"
+    },
+    {
+      "publisher": "Asyad",
+      "grade": "B",
+      "domains": [
+        "asyad.com",
+        "asyad.om"
+      ],
+      "can_alert": false,
+      "note": "Port operator (Sohar, Duqm)"
+    },
+    {
+      "publisher": "Port of Fujairah",
+      "grade": "B",
+      "domains": [
+        "fujairahport.ae"
+      ],
+      "can_alert": false,
+      "note": "Port authority"
+    },
+    {
+      "publisher": "Port of Salalah",
+      "grade": "B",
+      "domains": [
+        "salalahport.com.om"
+      ],
+      "can_alert": false,
+      "note": "Terminal operator"
+    },
+    {
+      "publisher": "DCSA",
+      "grade": "B",
+      "domains": [
+        "dcsa.org"
+      ],
+      "can_alert": false,
+      "note": "Industry standards body. Named in the grade rules; no CSV row cites it. Domain from the design doc's source list"
+    },
+    {
+      "publisher": "UNCTAD",
+      "grade": "B",
+      "domains": [
+        "unctad.org"
+      ],
+      "can_alert": false,
+      "note": "UN trade body. Named in the grade rules; no CSV row cites it. Domain from the design doc's source list"
+    },
+    {
+      "publisher": "BIMCO",
+      "grade": "B",
+      "domains": [],
+      "can_alert": false,
+      "note": "Shipowners' association. Named in the grade rules; no CSV row cites it, so no domain is listed"
+    },
+    {
+      "publisher": "OPIS",
+      "grade": "C",
+      "domains": [
+        "opis.com"
+      ],
+      "can_alert": false,
+      "note": "Price agency"
+    },
+    {
+      "publisher": "Ship & Bunker",
+      "grade": "C",
+      "domains": [
+        "shipandbunker.com"
+      ],
+      "can_alert": false,
+      "note": "Trade press (bunker prices)"
+    },
+    {
+      "publisher": "S&P Global",
+      "grade": "C",
+      "domains": [
+        "spglobal.com"
+      ],
+      "can_alert": false,
+      "note": "Price agency (Platts, Commodity Insights)"
+    },
+    {
+      "publisher": "Kpler",
+      "grade": "C",
+      "domains": [
+        "kpler.com"
+      ],
+      "can_alert": false,
+      "note": "AIS analytics. Paid service; its public analysis page of 4 Mar supports answer-key rows only"
+    },
+    {
+      "publisher": "Lloyd's List",
+      "grade": "C",
+      "domains": [
+        "lloydslist.com"
+      ],
+      "can_alert": false,
+      "note": "Trade press. Copies also read on thebostonreport.com (The Boston Report, summaries of Lloyd's List articles); they keep this grade"
+    },
+    {
+      "publisher": "JOC",
+      "grade": "C",
+      "domains": [],
+      "can_alert": false,
+      "note": "Trade press (Journal of Commerce). Named in the grade rules; no CSV row cites it, so no domain is listed"
+    },
+    {
+      "publisher": "Hellenic Shipping News",
+      "grade": "C",
+      "domains": [
+        "hellenicshippingnews.com"
+      ],
+      "can_alert": false,
+      "note": "Trade press (weekly ship valuations). Also carries the VHSS New ConTex commentary"
+    },
+    {
+      "publisher": "VHSS",
+      "grade": "C",
+      "domains": [],
+      "can_alert": false,
+      "note": "Charter-rate index (New ConTex, Hamburg shipbrokers' association). Read only from copies on hellenicshippingnews.com"
+    },
+    {
+      "publisher": "Harper Petersen",
+      "grade": "C",
+      "domains": [
+        "harperpetersen.com"
+      ],
+      "can_alert": false,
+      "note": "Charter-rate index (HARPEX). A shipbroker's published rate index, graded like a price agency"
+    },
+    {
+      "publisher": "The Loadstar",
+      "grade": "C",
+      "domains": [
+        "theloadstar.com"
+      ],
+      "can_alert": false,
+      "note": "Trade press"
+    },
+    {
+      "publisher": "The Boston Report",
+      "grade": "C",
+      "domains": [
+        "thebostonreport.com"
+      ],
+      "can_alert": false,
+      "note": "Trade press summaries. Where a summary names its original (\"Lloyd's List via Boston Report\"), the original is the publisher"
+    },
+    {
+      "publisher": "Kuehne+Nagel",
+      "grade": "U",
+      "domains": [
+        "kuehne-nagel.com"
+      ],
+      "can_alert": false,
+      "note": "Freight forwarder's customer updates. Not a carrier, terminal, trade paper or price agency, so U under the rules. The CSVs grade these rows C (some cite Lloyd's List), while DSV, also a forwarder, is U: reported as a grade mismatch for the team to settle"
+    },
+    {
+      "publisher": "DSV",
+      "grade": "U",
+      "domains": [
+        "dsv.com"
+      ],
+      "can_alert": false,
+      "note": "Freight forwarder's customer updates"
+    },
+    {
+      "publisher": "Wikipedia",
+      "grade": "U",
+      "domains": [
+        "wikipedia.org"
+      ],
+      "can_alert": false,
+      "note": "Encyclopedia. A page citing UKMTO or JMIC is still Wikipedia: check the cited source"
+    },
+    {
+      "publisher": "Arab News",
+      "grade": "U",
+      "domains": [
+        "arabnews.com"
+      ],
+      "can_alert": false,
+      "note": "News"
+    },
+    {
+      "publisher": "Al Jazeera",
+      "grade": "U",
+      "domains": [
+        "aljazeera.com"
+      ],
+      "can_alert": false,
+      "note": "News"
+    },
+    {
+      "publisher": "Financial Times",
+      "grade": "U",
+      "domains": [],
+      "can_alert": false,
+      "note": "News. Appears only inside \"Brokers via Financial Times via Boston Report\" (cost sheet), which the CSV grades C: reported as a grade mismatch"
+    },
+    {
+      "publisher": "AGBI",
+      "grade": "U",
+      "domains": [
+        "agbi.com"
+      ],
+      "can_alert": false,
+      "note": "News"
+    },
+    {
+      "publisher": "Maritime News",
+      "grade": "U",
+      "domains": [
+        "maritimenews.com"
+      ],
+      "can_alert": false,
+      "note": "News"
+    },
+    {
+      "publisher": "The Conveyor",
+      "grade": "U",
+      "domains": [
+        "theconveyor.co"
+      ],
+      "can_alert": false,
+      "note": "News"
+    },
+    {
+      "publisher": "El Estrecho Digital",
+      "grade": "U",
+      "domains": [
+        "elestrechodigital.com"
+      ],
+      "can_alert": false,
+      "note": "News"
+    },
+    {
+      "publisher": "TTL",
+      "grade": "U",
+      "domains": [
+        "ttl-co.com"
+      ],
+      "can_alert": false,
+      "note": "Blog"
+    },
+    {
+      "publisher": "ENGINE",
+      "grade": "U",
+      "domains": [
+        "engine.online"
+      ],
+      "can_alert": false,
+      "note": "Bunker marketplace commentary"
+    },
+    {
+      "publisher": "straits.live",
+      "grade": "U",
+      "domains": [
+        "straits.live"
+      ],
+      "can_alert": false,
+      "note": "Tracker"
+    },
+    {
+      "publisher": "OilMonster",
+      "grade": "U",
+      "domains": [
+        "oilmonster.com"
+      ],
+      "can_alert": false,
+      "note": "Price aggregator (names no underlying data)"
+    },
+    {
+      "publisher": "OilPriceAPI",
+      "grade": "U",
+      "domains": [
+        "oilpriceapi.com"
+      ],
+      "can_alert": false,
+      "note": "Price aggregator (names no underlying data)"
+    },
+    {
+      "publisher": "MAN Energy Solutions",
+      "grade": "U",
+      "domains": [
+        "man-es.com"
+      ],
+      "can_alert": false,
+      "note": "Engine maker's technical paper"
+    },
+    {
+      "publisher": "ShipUniverse",
+      "grade": "U",
+      "domains": [
+        "shipuniverse.com"
+      ],
+      "can_alert": false,
+      "note": "Blog (worked example)"
+    },
+    {
+      "publisher": "The Geography of Transport Systems",
+      "grade": "U",
+      "domains": [
+        "transportgeography.org"
+      ],
+      "can_alert": false,
+      "note": "Textbook site (Rodrigue)"
+    }
+  ]
+}
