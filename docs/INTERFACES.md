@@ -91,7 +91,7 @@ Field rules:
 
 Field rules:
 - `name`: exactly as in `ports.csv` (`Jebel Ali`, `Khor Fakkan`, `Fujairah`, `Sohar`, `Duqm`, `Salalah`, `Mundra`, `Nhava Sheva`, `Colombo`). These match the keys of `PORTS` in `model/card_model.js`. The model also has `Jeddah`, which is not in `ports.csv`; leave it out.
-- `facts`: the `ports.csv` columns as they are (strings), empty columns left out.
+- `facts`: the `ports.csv` columns as they are (strings), empty columns left out. The `note` column is deliberately left out, because the Fujairah and Salalah notes describe events after the decision time (Fujairah's bunker suppliers declared force majeure on 4 to 5 Mar; Salalah's liquid terminals were suspended about 3 Mar, JMIC Update 003), which would be look-ahead in a replay file.
 - `status`: the latest `port_status_by_date.csv` row for that port that passes the replay filter, or `null` (then add the flag "no status found by the decision time").
 - `listed_on_decision_date`: from the JWC listing in force on 1 March (JWLA-032). Must agree with `listed` in the model's `PORTS`; justkiki's parity test checks it.
 - `stale`: true when `status_age_hours` is more than `stale_after_hours`, or when `status` is `null`.
