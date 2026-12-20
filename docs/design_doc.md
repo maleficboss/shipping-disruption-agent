@@ -523,9 +523,7 @@ Inputs are the scenario in scenario_brief.md and the defaults in B4 and B5: MV S
 
 ### D13. Roadmap: 13 to 20 December, three people
 
-Today, 12 December, is for reading this doc and running the tests. Names for the two builders are placeholders for the team to fill in.
-
-| Day | Date | Usman (lead: card page, integration) | Builder 2 (data: detect, sources, ports) | Builder 3 (model: fuel, cost, tests, evaluation) | Done when |
+| Day | Date | Usman (lead: card page, integration) | Dr Bright (data lane: detect, sources, ports) | justkiki (model, tests and evaluation) | Done when |
 |---|---|---|---|---|---|
 | 1 | Sun 13 Dec | Repo, CI running the golden test, demo page deployed | Watcher for UKMTO and JMIC: fetch, hash, store | Input validation and more property tests | Golden test green in CI |
 | 2 | Mon 14 Dec | Card page: options, pick, steps | Source registry, grades, second-source rule | Edge-case switches tested | Card shows the golden numbers |
@@ -535,6 +533,8 @@ Today, 12 December, is for reading this doc and running the tests. Names for the
 | 6 | Fri 18 Dec | Layout polish, print view | Watcher dry run on live feeds, read only | Doc and model parity check | Feature freeze at 18:00 |
 | 7 | Sat 19 Dec | Rehearsal, fixes | Fixes | Fixes; final golden file | Demo rehearsed twice |
 | 8 | Sun 20 Dec | Demo live at least 1 hour before the deadline | Standby | Standby | Live |
+
+What actually differed from the plan: Dr Bright lost power, so Usman built the data lane himself on 19 December, and the live watcher was cut, exactly as the cut order below says.
 
 If the team falls behind, cut in this order: the live watcher (run the replay only), Gulf positions, the optional model (never needed), and DCSA message formats (keep email drafts).
 
